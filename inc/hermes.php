@@ -339,7 +339,7 @@ function hermes_regras(array $c): string
 
     Formato:
     - corpo: texto simples, com uma linha em branco entre parágrafos. "## Subtítulo" sozinho na linha, "- item" para listas e **negrito** para nomes de séries. Sem HTML, sem links, sem repetir o título.
-    - Se a matéria citar duas ou mais séries com data, canal ou número de episódios no material, apresente-as em lista, uma por linha: "- **Nome** (data, canal, episódios): história e elenco em uma ou duas frases". Só com os dados que o material traz.
+    - Se a matéria citar duas ou mais séries com data, canal ou número de episódios no material, apresente-as em lista, uma por linha: "- **Nome** (data, canal ou aplicativo, episódios): história e elenco em uma ou duas frases". Só com os dados que o material traz, e nunca o nome do site da fonte como canal. A lista é só para séries e filmes.
     - tag: só o nome da série, grupo ou artista principal, até 24 letras. Aparece grande na capa quando a matéria não tem foto.
     - fotos: até 3 buscas curtas por foto no Wikimedia Commons, com o nome próprio completo da pessoa, grupo ou lugar central, em inglês.
     - categoria: uma destas:
@@ -367,7 +367,7 @@ function hermes_fora_do_tema(array $c, string $titulo, string $material): ?strin
     - serie_asiatica: série ou novela feita na Ásia, seu elenco, audiência ou bastidores
     - filme_asiatico: filme feito na Ásia
     - drama_curto: séries verticais de episódios curtos
-    - kpop: grupo ou cantor de K-pop, e a animação KPop Demon Hunters
+    - kpop: grupo ou cantor da indústria sul-coreana, e a animação KPop Demon Hunters. Música de outros países (T-pop, J-pop, pop chinês), mesmo comparada ao K-pop, é outro
     - ator_asiatico: ator ou atriz de séries e filmes asiáticos
     - esporte
     - outro: qualquer outra coisa, como política, economia, saúde, tecnologia, jogos, vagas de emprego, página de programação sem notícia, publicidade, séries e filmes feitos fora da Ásia
@@ -388,11 +388,21 @@ function hermes_fora_do_tema(array $c, string $titulo, string $material): ?strin
     return '“' . implode('”, “', $nomes) . '” não aparece na fonte';
 }
 
+/** O foco é uma das buscas da lista, mas a fonte nem a cita: a IA forçou a palavra. */
+function hermes_foco_forcado(string $foco, string $material, string $l): bool
+{
+    $junto = fn(string $s) => mb_strtolower(preg_replace('/[\s\p{P}\p{S}]+/u', '', $s));
+    // As fontes em português do Brasil são estrangeiras e não trazem as buscas daqui.
+    if ($l === 'pt') return false;
+    return in_array($junto($foco), array_map($junto, LINGUAS[$l]['palavras']), true) && !str_contains($junto($material), $junto($foco));
+}
+
 /** Escreve e revisa até duas vezes o que não passar na checagem de SEO. */
 function hermes_redigir(array $c, string $pedido, string $l = 'pt'): array
 {
     $regras = $l === 'pt' ? hermes_regras($c) : hermes_regras_lingua($c, $l);
-    $conferir = fn(array $a) => $l === 'pt' ? hermes_seo($a, (int)$c['palavras']) : hermes_seo_lingua($a, $l);
+    $forcado = fn(array $a) => hermes_foco_forcado($a['foco'], $pedido, $l) ? ["O foco \"{$a['foco']}\" não aparece no material: a notícia não trata dessa busca. Troque o foco pelo nome próprio da série, grupo ou artista da notícia e tire \"{$a['foco']}\" do título, do resumo e do texto."] : [];
+    $conferir = fn(array $a) => [...$forcado($a), ...($l === 'pt' ? hermes_seo($a, (int)$c['palavras']) : hermes_seo_lingua($a, $l))];
     $ler = function (array $partes) use ($c, $regras): array {
         $r = array_map(fn($v) => is_string($v) ? trim($v) : $v, hermes_ia($c, $regras, $partes));
         if (!empty($r['pular'])) return $r;
@@ -406,10 +416,11 @@ function hermes_redigir(array $c, string $pedido, string $l = 'pt'): array
             $b = $ler([$pedido, "Sua versão anterior:\n" . json_encode($a, JSON_UNESCAPED_UNICODE), "Corrija TODOS os itens abaixo, sem mudar os fatos, e devolva o JSON completo de novo:\n- " . implode("\n- ", $falhas)]);
         } catch (RuntimeException) { break; } // Sem revisão, vale a versão que já está pronta.
         if (!empty($b['pular'])) break;
-        // Só troca se a revisão não piorou.
-        if (count($conferir($b)) <= count($falhas)) $a = $b;
+        // Só troca se a revisão não piorou. Largar uma busca forçada vale mais que os pontos de SEO.
+        if (!$forcado($b) && $forcado($a) || (bool)$forcado($b) === (bool)$forcado($a) && count($conferir($b)) <= count($falhas)) $a = $b;
     }
     if (empty($a['pular'])) {
+        if ($forcado($a)) throw new RuntimeException("a IA insistiu na busca “{$a['foco']}”, que não tem a ver com a notícia");
         if ($l !== 'pt' && ($e = hermes_lingua_errada($a['corpo'], $l))) throw new RuntimeException($e);
         if (($n = mb_strlen($a['corpo'])) < HERMES_MINIMO) throw new RuntimeException("o texto ficou com $n caracteres; o mínimo é " . HERMES_MINIMO);
         if ($n = count($conferir($a))) hermes_registrar("“{$a['titulo']}” ficou com $n ponto" . ($n > 1 ? 's' : '') . ' de SEO a melhorar: ' . implode(' ', $conferir($a)));
@@ -598,11 +609,18 @@ function hermes_rodada(array $c, int $limite, string $l = 'pt', ?bool &$parou = 
 
     $criadas = $tentativas = $foras = 0;
     foreach ($fila as $item) {
-        if ($criadas >= $limite || $tentativas >= $limite * 3 || $foras >= 10) break;
+        if ($criadas >= $limite || $tentativas >= $limite * 3 || $foras >= 15) break;
         if ($feita($item)) continue;
         $material = hermes_texto_da_pagina($item['link']) ?: $item['texto'];
         $tentativas++;
-        if (mb_strlen($material) < 300) { $marcar($item); hermes_registrar("Pulei “{$item['titulo']}”: pouco texto na fonte."); continue; }
+        // Nota curta não rende matéria completa. Chinês e japonês dizem o mesmo com menos letras.
+        if (mb_strlen($material) < (in_array($l, ['zh', 'ja'], true) ? 350 : 900)) {
+            $tentativas--;
+            $foras++;
+            $marcar($item);
+            hermes_registrar("{$em}Pulei “{$item['titulo']}”: pouco texto na fonte.");
+            continue;
+        }
         @set_time_limit(900); // Cada matéria tem o seu tempo; no Windows as esperas também contam.
         try {
             if ($fora = hermes_fora_do_tema($c, $item['titulo'], $material)) {

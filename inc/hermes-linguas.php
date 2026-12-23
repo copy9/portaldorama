@@ -139,7 +139,7 @@ function hermes_regras_lingua(array $c, string $l): string
 
     Regras de SEO e leitura:
     - Buscas com mais de 10 mil por mês em {$d['pais']}: $buscas.
-    - foco: se a notícia tratar mesmo de uma dessas buscas, use-a como foco, exatamente como está escrita. Senão, use a frase de 1 a 4 palavras que o leitor de {$d['pais']} digitaria no Google para achar esta notícia. Sem pontuação.
+    - foco: se o material citar uma dessas buscas e a notícia tratar mesmo dela, use-a como foco, exatamente como está escrita. Senão, nunca encaixe essas buscas no texto: use a frase de 1 a 4 palavras que o leitor de {$d['pais']} digitaria no Google para achar esta notícia. Sem pontuação.
     - titulo: de $t1 a $t2 caracteres, com o foco exato, de preferência no começo.
     - resumo: de $r1 a $r2 caracteres, com o foco exato uma vez.
     - Cerca de $alvo $un, e nunca menos de $minimo. O foco exato aparece no primeiro parágrafo e mais 3 ou 4 vezes ao longo do texto.
@@ -149,7 +149,7 @@ function hermes_regras_lingua(array $c, string $l): string
 
     Formato:
     - corpo: texto simples, com uma linha em branco entre parágrafos. "## Subtítulo" sozinho na linha, "- item" para listas e **negrito** para nomes de séries. Sem HTML, sem links, sem repetir o título.
-    - Se a matéria citar duas ou mais séries com data, canal ou número de episódios no material, apresente-as em lista, uma por linha: "- **Nome** (data, canal, episódios): história e elenco em uma ou duas frases". Só com os dados que o material traz.
+    - Se a matéria citar duas ou mais séries com data, canal ou número de episódios no material, apresente-as em lista, uma por linha: "- **Nome** (data, canal ou aplicativo, episódios): história e elenco em uma ou duas frases". Só com os dados que o material traz, e nunca o nome do site da fonte como canal. A lista é só para séries e filmes.
     - tag: só o nome da série, grupo ou artista principal, até 24 letras.$slug
     - fotos: até 3 buscas curtas por foto no Wikimedia Commons, com o nome próprio completo da pessoa, grupo ou lugar central, em inglês.
     - categoria: "kpop" para música, "resumos" para resumo de episódio com spoilers, "novidades" para estreias e trailers, "noticias" para o resto.

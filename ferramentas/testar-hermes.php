@@ -20,7 +20,7 @@ if ($l = $argv[1] ?? '') {
         foreach (hermes_palavras_da_vez($l) as $p) foreach (array_slice(hermes_buscar($p, time() - 3 * 86400, $l) ?? [], 0, 4) as $i) {
             try {
                 $m = hermes_texto_da_pagina($i['link']) ?: $i['texto'];
-                $r = mb_strlen($m) < 300 ? 'pouco texto' : hermes_fora_do_tema($c, $i['titulo'], $m) ?? 'SERVE';
+                $r = mb_strlen($m) < (in_array($l, ['zh', 'ja'], true) ? 350 : 900) ? 'pouco texto' : hermes_fora_do_tema($c, $i['titulo'], $m) ?? 'SERVE';
             } catch (RuntimeException $x) { $r = 'erro: ' . $x->getMessage(); }
             echo "[$p] {$i['titulo']} ({$i['fonte']}): $r\n";
         }
