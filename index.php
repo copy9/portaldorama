@@ -80,13 +80,7 @@ if (lingua() !== 'pt') {
     pagina('Guias de doramas e novelinhas', 'O que assistir por gênero, novelinhas verticais, frases em coreano e dicionário do K-pop.', $h, ['atual' => 'guias', 'caminho' => 'guias']);
 } elseif ($partes[0] === 'guias' && count($partes) === 2 && ($g = guias()[$partes[1]] ?? null)) {
     $caminho = 'guias/' . $partes[1];
-    // A chamada entra no meio do texto, entre dois subtítulos.
-    $corpo = formatar($g['corpo']);
-    $ps = preg_split('/(?=<h2>)/', $corpo);
-    $meio = intdiv(count($ps), 2);
-    $h = "<article class='materia guia'><header><p class='k'><a href='" . url('guias') . "'>Guias</a></p><h1>" . e($g['titulo']) . "</h1><p class='linha'>" . e($g['desc']) . "</p><p class='meta'>Atualizado em <time datetime='" . GUIAS_DATA . "'>" . data_br(GUIAS_DATA) . '</time></p></header>'
-        . "<div class='corpo'>" . implode('', array_slice($ps, 0, $meio)) . '</div>' . chamada_dora(...$g['dora']) . "<div class='corpo'>" . implode('', array_slice($ps, $meio)) . '</div></article>'
-        . secao('Veja também', lista_guias($g['mais']));
+    $h = pagina_guia($partes[1], $g);
     $quem = ['@type' => 'Organization', 'name' => 'Portal Dorama', 'url' => site_url()];
     $ld = ['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'Article', 'headline' => $g['titulo'], 'description' => $g['desc'], 'datePublished' => GUIAS_DATA, 'dateModified' => GUIAS_DATA, 'mainEntityOfPage' => site_url($caminho), 'author' => $quem, 'publisher' => $quem],

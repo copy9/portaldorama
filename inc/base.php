@@ -44,6 +44,7 @@ function ir_para_oficial(): void
 
 require_once __DIR__ . '/linguas.php';
 require_once __DIR__ . '/fotos-creditos.php';
+require_once __DIR__ . '/guia.php';
 
 function db(): PDO
 {

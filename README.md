@@ -57,7 +57,7 @@ Português na raiz e as outras em `/en`, `/es`, `/vi`, `/id`, `/ms`, `/th`, `/fi
 
 O portal leva visitantes para a doraimando.com: botão no topo, faixa de séries na página inicial, em cada guia e no fim de toda matéria (inclusive as do Hermes) e links no rodapé.
 
-- Guias (`/guias/...`): `inc/guias.php`. Para criar outro, copie um bloco e troque o endereço, os textos e os `termos`, que ligam as matérias ao guia. Ele entra sozinho no rodapé, na busca e no sitemap.
+- Guias (`/guias/...`): `inc/guias.php`. Para criar outro, copie um bloco e troque o endereço, os textos e os `termos`, que ligam as matérias ao guia. A capa sai dos cartazes das duas primeiras séries do guia; para usar uma foto, inclua em `GUIAS_CAPA`, em `inc/guia.php`. Ele entra sozinho no rodapé, na busca e no sitemap.
 - Séries das faixas: `inc/doraimando.php`, com o cartaz em `img/series/`.
 - Os guias respondem buscas diferentes das páginas `/guias` da Doraimando, para os dois sites não disputarem a mesma posição no Google.
 

@@ -97,6 +97,7 @@
       // Outra língua troca também o menu, o rodapé e a rádio: precisa da página inteira.
       if (!doc.getElementById('conteudo') || doc.documentElement.lang !== raiz.lang) throw 0;
       if (nova) history.pushState(null, '', r.url);
+      caminho = location.pathname + location.search;
       trocar(doc);
     } catch { if (n === pedido) location.href = url; }
   };

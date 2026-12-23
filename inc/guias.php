@@ -739,7 +739,7 @@ Se você caiu em uma novelinha em que alguém grita "eu, alfa, rejeito você com
 - **Luna**: a companheira do alfa, que governa ao lado dele.
 - **Beta**: o braço direito do alfa.
 - **Ômega**: a posição mais baixa da alcateia. A heroína costuma começar aqui.
-- **Companheira ou companheiro destinado** (*mate*): o par escolhido pelo destino ou pela deusa da lua.
+- **Companheira ou companheiro destinado** (mate): o par escolhido pelo destino ou pela deusa da lua.
 - **Rejeição**: quando um dos dois recusa esse laço em voz alta. É o ponto de partida de muitas tramas.
 - **Alcateia**: o grupo, com território e leis.
 - **Rei alfa**: quem está acima dos outros alfas.
@@ -869,7 +869,7 @@ Porque marca intimidade. Quando a personagem troca o nome formal por **oppa**, a
 ## Outras formas de tratamento
 
 - **Ssi**: depois do nome, como um "senhor" ou "senhora" educado. Min-ji ssi.
-- **Nim**: ainda mais respeitoso. Aparece em *seonsaengnim*, professor ou médico, e *sajangnim*, dono da empresa.
+- **Nim**: ainda mais respeitoso. Aparece em seonsaengnim, professor ou médico, e sajangnim, dono da empresa.
 - **Sunbae** e **hoobae**: veterano e novato na escola, no trabalho ou no K-pop.
 - **Dongsaeng**: irmão ou amigo mais novo.
 - **Maknae**: o caçula do grupo.
@@ -1103,7 +1103,7 @@ T,
     'grupo' => 'paises', 'menu' => 'Doramas japoneses', 'titulo' => 'Doramas japoneses: 6 séries para começar no J-drama', 'busca' => 'Doramas japoneses: 6 séries para começar no J-drama',
     'desc' => 'Doramas japoneses para começar: First Love, Alice in Borderland, Um Litro de Lágrimas e mais, e o que muda em relação aos coreanos.',
     'corpo' => <<<'T'
-A palavra dorama nasceu no Japão: é o jeito japonês de falar *drama*. Mesmo assim, muita gente que ama série coreana nunca viu uma japonesa. Vale a tentativa, porque o ritmo é outro.
+A palavra dorama nasceu no Japão: é o jeito japonês de falar drama. Mesmo assim, muita gente que ama série coreana nunca viu uma japonesa. Vale a tentativa, porque o ritmo é outro.
 
 ## O que muda em relação ao coreano
 

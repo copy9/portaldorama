@@ -39,14 +39,6 @@ function grade(array $l, int $max = 4, string $classe = ''): string
     return "<div class='grade n$n $classe'>" . implode('', array_map(fn($a) => cartao($a, '', $tam), $l)) . '</div>';
 }
 
-/** Lista de guias em cartões de texto. */
-function lista_guias(array $slugs, string $h = 'h3'): string
-{
-    $r = '';
-    foreach ($slugs as $s) if ($g = guias()[$s] ?? null) $r .= "<li><a href='" . url("guias/$s") . "'><$h>" . e($g['titulo']) . "</$h><p>" . e($g['desc']) . '</p></a></li>';
-    return "<ul class='guias'>$r</ul>";
-}
-
 function secao(string $titulo, string $conteudo, string $link = '', string $rotulo = 'Ver tudo'): string
 {
     return "<section class='secao'><div class='cab'><h2>$titulo</h2>" . ($link ? "<a href='" . url($link) . "'>$rotulo</a>" : '') . "</div>$conteudo</section>";
