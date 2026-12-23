@@ -111,7 +111,7 @@ figcaption{color:var(--s);font-size:14px;margin-top:9px}figcaption a{text-decora
 @media(max-width:760px){
 .topo .d{flex-wrap:wrap;height:auto;gap:0;padding-top:4px}.marca{font-size:25px}
 .menu{order:3;flex:1 0 calc(100% + 40px);margin:0 -20px;padding:0 20px;gap:22px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;border-top:1px solid var(--l)}.menu a{height:44px;flex:none}
-.cab h2{font-size:27px}.secao{margin-top:44px}
+.cab{flex-wrap:wrap}.cab h2{font-size:27px}.secao{margin-top:44px}
 .abertura,.dupla,.estudio,.em-pe{grid-template-columns:minmax(0,1fr);gap:24px}.dupla{gap:0}.abertura{padding-top:0}
 .manchete .f{margin:0 -20px;border-radius:0;aspect-ratio:4/3.400}.manchete a>p:last-child{font-size:17px}
 .segunda a,.n4 a,.n3:not(.retrato) a{grid-template-columns:minmax(0,1fr) 116px;gap:14px}.segunda .f,.n4 .f,.n3:not(.retrato) .f{order:2;aspect-ratio:1}
