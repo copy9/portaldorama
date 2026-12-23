@@ -19,7 +19,7 @@ const HERMES_DESCANSO = 10800;
 const HERMES_MINIMO = 600;
 const HERMES_CHAVES = ['chave', 'groq', 'openrouter', 'pexels'];
 const HERMES_PADRAO = [
-    'ativo' => '0', 'chave' => '', 'groq' => '', 'openrouter' => '', 'pexels' => '', 'buscas' => '', 'estilo' => '', 'pedido' => '0', 'por_rodada' => '2', 'por_dia_linguas' => '2', 'horarios' => '08:00, 12:00, 18:00', 'idade' => '36', 'palavras' => '500', 'rascunho' => '0', 'fotos' => '0',
+    'ativo' => '0', 'chave' => '', 'groq' => '', 'openrouter' => '', 'pexels' => '', 'buscas' => '', 'estilo' => '', 'pedido' => '0', 'por_rodada' => '1', 'por_dia_linguas' => '1', 'horarios' => '08:00, 18:00', 'idade' => '36', 'palavras' => '500', 'rascunho' => '0', 'fotos' => '0',
     'fontes' => "Soompi | https://www.soompi.com/feed\nWhat's on Netflix | https://www.whats-on-netflix.com/news/k-dramas/feed/",
     'rede' => '0', 'site' => '', 'ultima' => '0', 'rede_ultima' => '0',
     // Línguas que ainda vão escrever e modelos de IA parados (nome => até quando).

@@ -190,7 +190,7 @@ const HERMES_LEIA = ['pt' => 'Leia também:', 'en' => 'Read also:', 'es' => 'Lee
 /** Três das palavras do país por vez, em rodízio, para a busca de notícias. */
 function hermes_palavras_da_vez(string $l, ?int $agora = null): array
 {
-    $p = LINGUAS[$l]['palavras'];
+    $p = LINGUAS[$l]['buscas'] ?? LINGUAS[$l]['palavras'];
     $i = intdiv($agora ?? time(), 3600) % count($p);
     return array_slice([...$p, ...$p], $i, min(3, count($p)));
 }

@@ -2,6 +2,7 @@
 /**
  * As dez línguas do portal, as mesmas da Doraimando. O português fica na raiz e as outras em /en, /es...
  * "palavras": buscas com mais de 10 mil por mês no Google do país, segundo o Ahrefs (dezembro de 2026). O Hermes dá prioridade a elas.
+ * "buscas": o que procurar nas notícias, quando as palavras do Google trazem outros assuntos ou quase nada.
  * "bing": país e língua da busca de notícias. "catalogo": caminho do catálogo na Doraimando.
  */
 const LINGUAS = [
@@ -18,11 +19,13 @@ const LINGUAS = [
     'ms' => ['nome' => 'Bahasa Melayu', 'html' => 'ms', 'pais' => 'Malásia', 'escrita' => 'malaio da Malásia, sem usar indonésio', 'bing' => ['MY', 'ms-my'], 'fuso' => 'Asia/Kuala_Lumpur', 'catalogo' => 'ms/catalog',
         'palavras' => ['BTS', 'KPop Demon Hunters', 'konsert BTS Malaysia', 'BTS concert Malaysia']],
     'th' => ['nome' => 'ไทย', 'html' => 'th', 'pais' => 'Tailândia', 'escrita' => 'tailandês', 'bing' => ['TH', 'th-th'], 'fuso' => 'Asia/Bangkok', 'catalogo' => 'th/catalog',
-        'palavras' => ['ซีรี่ย์', 'ดูซีรี่ย์', 'หนังเกาหลี', 'เกาหลี', 'แปลภาษาเกาหลี']],
+        'palavras' => ['ซีรี่ย์', 'ดูซีรี่ย์', 'หนังเกาหลี', 'เกาหลี', 'แปลภาษาเกาหลี'],
+        'buscas' => ['ซีรี่ย์เกาหลี', 'ซีรีส์จีน', 'หนังเกาหลี', 'K-POP']],
     'fil' => ['nome' => 'Filipino', 'html' => 'fil', 'pais' => 'Filipinas', 'escrita' => 'filipino, com os termos em inglês que os filipinos usam no dia a dia', 'bing' => ['PH', 'en-ph'], 'fuso' => 'Asia/Manila', 'catalogo' => 'fil/catalog',
         'palavras' => ['kdrama', 'kdrama to watch', 'Our Universe kdrama', 'Chinese drama', 'kpop', 'KPop Demon Hunters']],
     'zh' => ['nome' => '繁體中文', 'html' => 'zh-Hant', 'pais' => 'Taiwan', 'escrita' => 'chinês tradicional de Taiwan, nunca em caracteres simplificados', 'bing' => ['TW', 'zh-hant'], 'fuso' => 'Asia/Taipei', 'catalogo' => 'zh/catalog',
-        'palavras' => ['短劇', '短劇線上看', '韓劇線上看', '陸劇', '陸劇推薦', '陸劇線上看', '大陸劇']],
+        'palavras' => ['短劇', '短劇線上看', '韓劇線上看', '陸劇', '陸劇推薦', '陸劇線上看', '大陸劇'],
+        'buscas' => ['韓劇', '陸劇', '短劇', 'K-pop']],
     'ja' => ['nome' => '日本語', 'html' => 'ja', 'pais' => 'Japão', 'escrita' => 'japonês', 'bing' => ['JP', 'ja-jp'], 'fuso' => 'Asia/Tokyo', 'catalogo' => 'ja/catalog',
         'palavras' => ['韓国ドラマ', '韓国ドラマ おすすめ', '韓国ドラマ 人気', '韓国ドラマ Netflix', '中国ドラマ', 'KPOP', 'KPOP アイドル']],
 ];

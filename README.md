@@ -47,7 +47,7 @@ Precisa das extensões curl, dom, mbstring, simplexml e sodium do PHP.
 
 ### As outras nove línguas
 
-Em cada horário o Hermes escreve primeiro em português e depois nas outras línguas, uma por vez, continuando a cada passada do cron até acabar a fila. O padrão é 2 matérias por dia em cada língua (campo *Por dia em cada outra língua*, de 0 a 3). Ele procura no Bing Notícias do país as palavras mais buscadas de lá e escreve direto na língua, sem traduzir as matérias do Brasil. Texto na língua errada ou com menos de 600 caracteres não é publicado. Quando as cotas grátis das IAs acabam, o resto da fila é cancelado e o próximo horário tenta de novo.
+Em cada horário o Hermes escreve primeiro em português e depois nas outras línguas, uma por vez, continuando a cada passada do cron até acabar a fila. O padrão é 2 matérias por dia em português e 1 em cada uma das outras línguas (campo *Por dia em cada outra língua*, de 0 a 3). Ele procura no Bing Notícias do país as palavras mais buscadas de lá e escreve direto na língua, sem traduzir as matérias do Brasil. Texto na língua errada ou com menos de 600 caracteres não é publicado. Quando as cotas grátis das IAs acabam, o resto da fila é cancelado e o próximo horário tenta de novo.
 
 ## Línguas
 
