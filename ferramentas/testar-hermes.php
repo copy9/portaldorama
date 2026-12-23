@@ -1,6 +1,7 @@
 <?php
 // Uso: php ferramentas/testar-hermes.php        testa as IAs com chave (sem mostrar a chave) e a busca de notícias de cada país
 //      php ferramentas/testar-hermes.php vi     escreve e publica uma matéria na língua pedida
+//      php ferramentas/testar-hermes.php vi assunto   só mostra quais notícias o Hermes aceitaria, sem escrever nem publicar
 if (PHP_SAPI !== 'cli') exit;
 require dirname(__DIR__) . '/inc/base.php';
 require dirname(__DIR__) . '/inc/cenas.php';
@@ -8,6 +9,16 @@ require dirname(__DIR__) . '/inc/hermes.php';
 $c = hermes_config();
 if ($l = $argv[1] ?? '') {
     if (!isset(LINGUAS[$l])) exit('Línguas: ' . implode(', ', array_keys(LINGUAS)) . "\n");
+    if (($argv[2] ?? '') === 'assunto') {
+        foreach (hermes_palavras_da_vez($l) as $p) foreach (array_slice(hermes_buscar($p, time() - 3 * 86400, $l) ?? [], 0, 4) as $i) {
+            try {
+                $m = hermes_texto_da_pagina($i['link']) ?: $i['texto'];
+                $r = mb_strlen($m) < 300 ? 'pouco texto' : hermes_fora_do_tema($c, $i['titulo'], $m) ?? 'SERVE';
+            } catch (RuntimeException $x) { $r = 'erro: ' . $x->getMessage(); }
+            echo "[$p] {$i['titulo']} ({$i['fonte']}): $r\n";
+        }
+        exit;
+    }
     $n = hermes_sozinho(fn() => hermes_rodada($c, 1, $l));
     echo $n === null ? "Já há uma rodada em andamento.\n" : "Matérias criadas: $n\n";
     foreach (array_reverse(consulta('SELECT texto FROM hermes_registro ORDER BY id DESC LIMIT 8')) as $r) echo "- {$r['texto']}\n";
