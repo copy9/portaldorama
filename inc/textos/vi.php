@@ -38,6 +38,7 @@ return [
     'assistir' => 'Xem<span> phim ngắn</span>',
     'ultimas' => 'Mới nhất',
     'ver_tudo' => 'Xem tất cả',
+    'nesta' => 'Trong bài này',
     'continue' => 'Đọc tiếp',
     'fonte' => 'Nguồn',
     'foto' => 'Ảnh',

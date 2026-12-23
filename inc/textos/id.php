@@ -38,6 +38,7 @@ return [
     'assistir' => 'Nonton<span> drama pendek</span>',
     'ultimas' => 'Terbaru',
     'ver_tudo' => 'Lihat semua',
+    'nesta' => 'Di artikel ini',
     'continue' => 'Baca juga',
     'fonte' => 'Sumber',
     'foto' => 'Foto',

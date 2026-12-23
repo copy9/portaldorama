@@ -149,6 +149,7 @@ function hermes_regras_lingua(array $c, string $l): string
 
     Formato:
     - corpo: texto simples, com uma linha em branco entre parágrafos. "## Subtítulo" sozinho na linha, "- item" para listas e **negrito** para nomes de séries. Sem HTML, sem links, sem repetir o título.
+    - Se a matéria citar duas ou mais séries com data, canal ou número de episódios no material, apresente-as em lista, uma por linha: "- **Nome** (data, canal, episódios): história e elenco em uma ou duas frases". Só com os dados que o material traz.
     - tag: só o nome da série, grupo ou artista principal, até 24 letras.$slug
     - fotos: até 3 buscas curtas por foto no Wikimedia Commons, com o nome próprio completo da pessoa, grupo ou lugar central, em inglês.
     - categoria: "kpop" para música, "resumos" para resumo de episódio com spoilers, "novidades" para estreias e trailers, "noticias" para o resto.

@@ -37,9 +37,9 @@ if ($sub === '') {
 } elseif ($sub === 'rss.xml') {
     rss(consulta("SELECT * FROM artigos WHERE $onde ORDER BY data DESC LIMIT 30", $v), t('descricao'));
 } elseif (count($partes) === 2 && ($a = consulta("SELECT * FROM artigos WHERE slug=:s AND $onde", $v + [':s' => $sub])[0] ?? null)) {
-    $mais = consulta("SELECT * FROM artigos WHERE id<>:id AND $onde ORDER BY categoria=:c DESC, data DESC LIMIT 3", $v + [':id' => $a['id'], ':c' => $a['categoria']]);
+    $outras = consulta("SELECT * FROM artigos WHERE id<>:id AND $onde ORDER BY categoria=:c DESC, data DESC LIMIT 12", $v + [':id' => $a['id'], ':c' => $a['categoria']]);
     $secao = $a['categoria'] === 'kpop' ? 'kpop' : 'dramas';
-    pagina($a['titulo'], $a['resumo'], materia($a, url("$l/$secao"), data_local($a['data'])) . chamada_lingua() . ($mais ? secao(e(t('continue')), grade($mais, 3)) : ''), ['atual' => $secao, 'caminho' => caminho_artigo($a), 'artigo' => $a]);
+    pagina($a['titulo'], $a['resumo'], pagina_materia($a, url("$l/$secao"), data_local($a['data']), $outras, [t('dora_titulo'), array_keys(SERIES_LINGUAS[$l === 'es' ? 'es' : 'en'])]), ['atual' => $secao, 'caminho' => caminho_artigo($a), 'artigo' => $a]);
 } else {
     http_response_code(404);
     pagina(t('nf'), t('nf_desc'), $cab(t('nf'), t('nf_desc')) . chamada_lingua());

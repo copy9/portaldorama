@@ -38,6 +38,7 @@ return [
     'assistir' => 'Watch<span> short dramas</span>',
     'ultimas' => 'Latest',
     'ver_tudo' => 'See all',
+    'nesta' => 'In this story',
     'continue' => 'Keep reading',
     'fonte' => 'Source',
     'foto' => 'Photo',

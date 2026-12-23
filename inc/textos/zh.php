@@ -38,6 +38,7 @@ return [
     'assistir' => '看短劇',
     'ultimas' => '最新',
     'ver_tudo' => '看全部',
+    'nesta' => '本文內容',
     'continue' => '延伸閱讀',
     'fonte' => '資料來源',
     'foto' => '圖片',

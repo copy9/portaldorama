@@ -65,11 +65,10 @@ if (lingua() !== 'pt') {
     $nav = ($p > 1 ? "<a href='" . url($rota) . '?p=' . ($p - 1) . "'>Mais recentes</a>" : '') . (count($l) > 12 ? "<a href='" . url($rota) . '?p=' . ($p + 1) . "'>Mais antigas</a>" : '');
     pagina($nome, $desc, $cab($nome, $desc) . ($l ? ($p === 1 ? cartao(array_shift($l), 'abre-lista', '(max-width:760px) 100vw, 760px') : '') . grade(array_slice($l, 0, $p === 1 ? 11 : 12), 3) : '<p>Nenhuma matéria aqui ainda.</p>') . "<p class='paginas'>$nav</p>", ['atual' => $rota, 'caminho' => $rota]);
 } elseif ($partes[0] === 'materia' && count($partes) === 2 && ($a = consulta('SELECT * FROM artigos WHERE slug=:s AND ' . EM_PT, $agora + [':s' => $partes[1]])[0] ?? null)) {
-    $mais = consulta('SELECT * FROM artigos WHERE id<>:id AND ' . EM_PT . ' ORDER BY categoria=:c DESC, data DESC LIMIT 3', $agora + [':id' => $a['id'], ':c' => $a['categoria']]);
-    // Toda matéria, escrita à mão ou pelo Hermes, termina com séries da Doraimando e o guia do assunto.
+    $outras = consulta('SELECT * FROM artigos WHERE id<>:id AND ' . EM_PT . ' ORDER BY categoria=:c DESC, data DESC LIMIT 12', $agora + [':id' => $a['id'], ':c' => $a['categoria']]);
+    // Toda matéria, escrita à mão ou pelo Hermes, traz séries da Doraimando e o guia do assunto.
     $gs = guia_da_materia($a);
-    $g = $gs ? guias()[$gs] : null;
-    $h = materia($a, url($a['categoria']), data_br($a['data']) . ', ' . date('H\\hi', strtotime($a['data'])), $g ? "<p class='leia'>Guia: <a href='" . url("guias/$gs") . "'>" . e($g['titulo']) . '</a></p>' : '') . chamada_dora(...($g['dora'] ?? ['Novelinhas para ver agora', SERIES_CAPA])) . ($mais ? secao('Continue lendo', grade($mais, 3)) : '');
+    $h = pagina_materia($a, url($a['categoria']), data_br($a['data']) . ', ' . date('H\\hi', strtotime($a['data'])), $outras, $gs ? guias()[$gs]['dora'] : ['Novelinhas para ver agora', SERIES_CAPA], $gs);
     pagina($a['titulo'], $a['resumo'], $h, ['atual' => $a['categoria'], 'caminho' => 'materia/' . $a['slug'], 'artigo' => $a]);
 } elseif ($rota === 'guias') {
     $h = $cab('Guias', 'Listas para escolher o próximo dorama, novelinhas para ver no celular e o significado das palavras que todo fã usa.');

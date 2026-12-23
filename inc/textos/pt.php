@@ -38,6 +38,7 @@ return [
     'assistir' => 'Assistir<span> novelinhas</span>',
     'ultimas' => 'Últimas',
     'ver_tudo' => 'Ver tudo',
+    'nesta' => 'Nesta matéria',
     'continue' => 'Continue lendo',
     'fonte' => 'Fonte',
     'foto' => 'Foto',

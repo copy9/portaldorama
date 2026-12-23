@@ -79,21 +79,6 @@ function form_busca(string $q = '', string $id = 'q'): string
     return '<form class="busca" action="' . url(na_lingua('busca')) . '" role="search"><input id="' . $id . '" type="search" name="q" placeholder="' . e(t('placeholder')) . '" aria-label="' . e(t('buscar')) . '" value="' . e($q) . '"><button>' . e(t('buscar')) . '</button></form>';
 }
 
-/** Página da matéria, em qualquer língua. $fim entra depois da fonte. */
-function materia(array $a, string $secao, string $data, string $fim = ''): string
-{
-    $foto = foto($a);
-    [$larg, $alt] = ($foto ? @getimagesize(RAIZ . '/' . $foto['src']) : null) ?: [0, 0];
-    $h = "<article class='materia" . ($alt > $larg ? ' em-pe' : '') . "'><header><p class='k'><a href='$secao'>" . e(nome_categoria($a['categoria'])) . '</a></p><h1>' . e($a['titulo']) . "</h1><p class='linha'>" . e($a['resumo']) . "</p><p class='meta'><time datetime='" . date('c', strtotime($a['data'])) . "'>" . e($data) . '</time></p></header>';
-    if ($foto) {
-        $legenda = trim($foto['legenda'] . ($foto['credito'] !== '' ? ' ' . t('foto') . ': ' . $foto['credito'] : ''));
-        $h .= "<figure><img src='" . e(url($foto['src'])) . "' alt='" . e($foto['legenda'] ?: $a['titulo']) . "' style='object-position:$foto[pos]' fetchpriority='high'>" . ($legenda !== '' ? '<figcaption>' . formatar($legenda) . '</figcaption>' : '') . '</figure>';
-    }
-    $h .= "<div class='corpo'>" . ($a['categoria'] === 'resumos' ? "<p class='aviso'>" . e(t('spoilers')) . '</p>' : '') . formatar($a['corpo']);
-    if ($a['fonte_url']) $h .= "<p class='fonte'>" . e(t('fonte')) . ": <a href='" . e($a['fonte_url']) . "' rel='noopener'>" . e($a['fonte_nome'] ?: $a['fonte_url']) . '</a></p>';
-    return "$h$fim</div></article>";
-}
-
 function rss(array $artigos, string $descricao): void
 {
     header('Content-Type: application/xml; charset=utf-8');

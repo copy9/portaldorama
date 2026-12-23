@@ -120,12 +120,13 @@ function criar_slug(string $s): string
     return trim(substr(trim(preg_replace('/[^a-z0-9]+/', '-', $s), '-'), 0, 80), '-') ?: 'artigo';
 }
 
-/** Texto simples do painel para HTML ([link](/materia/...) aponta para o próprio site): ## subtítulo, - lista, **negrito**, [link](https://...), ":: Nome | 17,1" vira barra. */
+/** Texto simples do painel para HTML ([link](/materia/...) aponta para o próprio site): ## subtítulo, - lista, **negrito**, *itálico*, [link](https://...), ":: Nome | 17,1" vira barra. */
 function formatar(string $txt): string
 {
     $txt = str_replace('](/', '](' . site_url(), $txt); // Link interno.
     $linha = function (string $s): string {
         $s = preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', e($s));
+        $s = preg_replace('/(?<![*\w])\*([^*\s][^*]*)\*(?![*\w])/u', '<em>$1</em>', $s);
         $s = preg_replace('~\[([^\]]+)\]\((https?://[^\s)]+)\)~u', '<a href="$2" rel="noopener">$1</a>', $s);
         return preg_replace_callback('~(?<=href=")[^"]+~', fn($m) => preg_replace_callback('/[^\x00-\x7F]+/', fn($x) => rawurlencode($x[0]), $m[0]), $s);
     };

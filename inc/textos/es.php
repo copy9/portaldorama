@@ -38,6 +38,7 @@ return [
     'assistir' => 'Ver<span> microdoramas</span>',
     'ultimas' => 'Lo último',
     'ver_tudo' => 'Ver todo',
+    'nesta' => 'En esta nota',
     'continue' => 'Sigue leyendo',
     'fonte' => 'Fuente',
     'foto' => 'Foto',

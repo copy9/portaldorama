@@ -1,5 +1,5 @@
 <?php
-/** Páginas dos guias: capa, índice, cartões e a lista de guias. Os textos ficam em inc/guias.php. */
+/** Páginas de texto: os guias (textos em inc/guias.php) e as matérias. */
 
 /**
  * Capa de cada guia. Foto: [arquivo em img/fotos/, posição, legenda]. Palavra: [em destaque, as outras], para os guias de língua e país.
@@ -58,51 +58,120 @@ function lista_guias(array $slugs, string $h = 'h3'): string
     return "<ul class='guias'>$r</ul>";
 }
 
-/** Listas em que todo item começa por um nome em negrito viram cartões: nome, ano e episódios, descrição. */
+/**
+ * Arruma as listas do texto: classificação ("1º Nome"), nome e valor ("Ingresso A: 25,00") e cartões (nome em negrito, dados entre parênteses, descrição).
+ * Outras listas ficam como estão.
+ */
 function fichas(string $html): string
 {
-    // Classificação: "1º Nome".
-    $html = preg_replace_callback('~<ul>((?:<li>\d+º <strong>[^<]*</strong></li>)+)</ul>~', fn($m) => "<ul class='rank'>" . preg_replace('~<li>(\d+)º ~', '<li><i>$1</i>', $m[1]) . '</ul>', $html);
-    return preg_replace_callback('~<ul>(<li><strong>.*?)</ul>~s', function ($m) {
-        preg_match_all('~<li>(.*?)</li>~s', $m[1], $li);
-        $h = '';
-        foreach ($li[1] as $i) {
-            if (!str_starts_with($i, '<strong>')) return $m[0];
-            // O nome vai até o primeiro ":" fora do negrito e dos parênteses, ou até a vírgula.
-            preg_match('~^((?:<strong>.*?</strong>|\([^)]*\)|[^:,(<])+)(?:[:,]\s*)?(.*)$~s', $i, $p);
+    return preg_replace_callback('~<ul><li>(.*?)</li></ul>~s', function ($m) {
+        $itens = explode('</li><li>', $m[1]);
+        $lista = fn(string $classe, array $l) => "<ul class='$classe'><li>" . implode('</li><li>', $l) . '</li></ul>';
+        $todos = fn(callable $f) => in_array(null, $l = array_map($f, $itens), true) ? null : $l;
+        if ($l = $todos(fn($i) => preg_match('~^(\d+)º <strong>([^<]*)</strong>$~', $i, $x) ? "<i>$x[1]</i><strong>$x[2]</strong>" : null)) return $lista('rank', $l);
+        if (count($itens) > 1 && ($l = $todos(fn($i) => preg_match('~^(<strong>[^<]+</strong>|[^:：<]{2,60})[:：]\s*([^<]{1,24})$~u', $i, $x) && preg_match('/\d/', $x[2]) ? "<span>" . strip_tags($x[1]) . "</span><b>$x[2]</b>" : null))) return $lista('valores', $l);
+        $l = $todos(function ($i) {
+            if (!str_starts_with($i, '<strong>')) return null;
+            // O nome vai até o primeiro ":" ou "," fora do negrito e dos parênteses. Sem eles, vale só o negrito.
+            preg_match('~^((?:<strong>.*?</strong>|[(（][^)）]*[)）]|[^:：,，(（<])+)(?:[:：,，]\s*)?(.*)$~su', $i, $p);
             [, $nome, $txt] = $p;
-            $info = preg_match('~^(.*?)\s*\(([^()]*)\)\s*$~s', $nome, $x) ? $x[2] : '';
+            if ($txt === '' && preg_match('~^(<strong>.*?</strong>(?:\s*[(（][^)）]*[)）])?+)\s+(\S.*)$~su', $i, $p)) [, $nome, $txt] = $p;
+            $info = preg_match('~^(.*?)\s*[(（]([^()（）]*)[)）]\s*$~su', $nome, $x) ? $x[2] : '';
             if ($info !== '') $nome = $x[1];
             $txt = preg_replace_callback('~^((?:<[^>]+>)*)(\p{Ll})~u', fn($x) => $x[1] . mb_strtoupper($x[2]), $txt);
-            $h .= '<li><h3>' . strip_tags($nome, '<a>') . '</h3>' . ($info !== '' ? "<small>$info</small>" : '') . ($txt !== '' ? "<p>$txt</p>" : '') . '</li>';
-        }
-        return "<ul class='fichas'>$h</ul>";
+            return '<h3>' . strip_tags($nome, '<a>') . '</h3>' . ($info !== '' ? "<small>$info</small>" : '') . ($txt !== '' ? "<p>$txt</p>" : '');
+        });
+        return $l ? $lista('fichas', $l) : $m[0];
     }, $html);
+}
+
+/** Dia e mês, e número de episódios, como aparecem nas dez línguas. */
+const DIA_MES = '~\b\d{1,2} de [a-zç]{4,10}\b|\b(?:January|February|March|April|May|June|July|August|September|October|November|December|Enero|Pebrero|Marso|Abril|Mayo|Hunyo|Hulyo|Agosto|Setyembre|Oktubre|Nobyembre|Disyembre) \d{1,2}\b|\b\d{1,2} (?:Januari|Februari|Mac|Maret|April|Mei|Jun[ie]?|Jul[iy]?|Julai|Ogos|Agustus|September|Oktober|November|Disember|Desember)\b|\b\d{1,2}/\d{1,2}\b|\d{1,2} (?:มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)|\d{1,2}月\d{1,2}日~u';
+const EPISODIOS = '~\b\d+[ -](?:epis[óo]dios|episodes?|episod|tập)\b|\d+ ตอน|\d+集|全?\d+話~u';
+
+/** Parágrafo que começa pelo nome de uma série e diz quantos episódios ela tem vira cartão, com a data e os episódios em destaque. */
+function obras(string $html): string
+{
+    return preg_replace_callback('~<p>(<strong>.*?)</p>~s', function ($m) {
+        $t = strip_tags($m[1]);
+        if (!preg_match(EPISODIOS, $t, $n)) return $m[0];
+        return "<div class='obra'><p>$m[1]</p><p class='dados'>" . (preg_match(DIA_MES, $t, $d) ? "<span>$d[0]</span>" : '') . "<span>$n[0]</span></p></div>";
+    }, $html);
+}
+
+/**
+ * Página de texto, usada pelos guias e pelas matérias: título e imagem no alto, texto à esquerda, índice e $lateral à direita, séries da Doraimando no meio.
+ * $p: classe, secao [endereço, nome], titulo, resumo, data [ISO, texto], figura, corpo, rotulo (do índice), lateral, series (HTML), fim.
+ */
+function pagina_texto(array $p): string
+{
+    // Cada subtítulo ganha um endereço, para o índice.
+    $indice = [];
+    $corpo = preg_replace_callback('~<h2>(.*?)</h2>~s', function ($m) use (&$indice) {
+        $nome = strip_tags($m[1]);
+        $id = criar_slug($nome);
+        if ($id === 'artigo' || isset($indice[$id])) $id = 'parte-' . (count($indice) + 1);
+        $indice[$id] = $nome;
+        return "<h2 id='$id'>$m[1]</h2>";
+    }, $p['corpo']);
+    // As séries entram no meio do texto, entre dois subtítulos. Em texto curto, no fim.
+    $ps = preg_split('/(?=<h2 )/', $corpo);
+    $meio = count($ps) > 2 ? intdiv(count($ps) + 1, 2) : count($ps);
+    $lis = '';
+    foreach ($indice as $id => $nome) $lis .= "<li><a href='#$id'>$nome</a></li>";
+    $nav = count($indice) > 2 ? "<nav aria-label='" . e($p['rotulo']) . "'><h2>" . e($p['rotulo']) . "</h2><ol>$lis</ol></nav>" : '';
+    return "<article class='" . rtrim("guia $p[classe]") . "'><header><div><p class='k'><a href='{$p['secao'][0]}'>" . e($p['secao'][1]) . '</a></p><h1>' . e($p['titulo']) . "</h1><p class='linha'>" . e($p['resumo']) . "</p><p class='meta'>{$p['data']}</p></div>$p[figura]</header>"
+        . "<div class='guia-d'><aside>$nav$p[lateral]</aside><div class='corpo'>" . implode('', array_slice($ps, 0, $meio)) . $p['series'] . implode('', array_slice($ps, $meio)) . $p['fim'] . '</div></div></article>';
+}
+
+/** As séries no meio do texto. $link: [caminho na Doraimando, texto do botão]. */
+function faixa_series(string $titulo, array $slugs, ?array $link = null): string
+{
+    $link ??= [LINGUAS[lingua()]['catalogo'], t('dora_botao')];
+    return "<section class='series'><h2>" . e($titulo) . '</h2>' . cartazes($slugs) . "<a class='botao' href='" . e(dora_url($link[0])) . "' target='_blank' rel='noopener'>" . e($link[1]) . '</a></section>';
+}
+
+/** Cartazes na lateral. */
+function lateral_series(string $titulo, array $slugs): string
+{
+    return "<div class='ver'><h2>" . e($titulo) . '</h2>' . cartazes($slugs) . "<a class='tudo' href='" . e(dora_url(LINGUAS[lingua()]['catalogo'])) . "' target='_blank' rel='noopener'>" . e(t('dora_botao')) . '</a></div>';
 }
 
 function pagina_guia(string $slug, array $g): string
 {
-    // Cada subtítulo ganha um endereço, para o índice.
-    $indice = '';
-    $corpo = preg_replace_callback('~<h2>(.*?)</h2>~s', function ($m) use (&$indice) {
-        $id = criar_slug(strip_tags($m[1]));
-        $indice .= "<li><a href='#$id'>" . strip_tags($m[1]) . '</a></li>';
-        return "<h2 id='$id'>$m[1]</h2>";
-    }, fichas(formatar($g['corpo'])));
-    // As séries entram no meio do texto, entre dois subtítulos.
-    $ps = preg_split('/(?=<h2 )/', $corpo);
-    $meio = intdiv(count($ps) + 1, 2);
-    [$titulo, $series, $link] = $g['dora'] + [2 => [LINGUAS['pt']['catalogo'], t('dora_botao')]];
     $c = GUIAS_CAPA[$slug] ?? [];
     $legenda = count($c) === 3 ? '<figcaption>' . formatar("$c[2] Foto: " . (FOTOS_CREDITOS[$c[0]] ?? GUIAS_CREDITOS[$c[0]])) . '</figcaption>' : '';
-    $botao = "<a class='botao' href='" . e(dora_url($link[0])) . "' target='_blank' rel='noopener'>" . e($link[1]) . '</a>';
-    $outras = array_slice(array_values(array_diff(SERIES_CAPA, $series)), 0, 3);
-
-    return "<article class='guia'><header><div><p class='k'><a href='" . url('guias') . "'>Guias</a></p><h1>" . e($g['titulo']) . "</h1><p class='linha'>" . e($g['desc']) . "</p><p class='meta'>Atualizado em <time datetime='" . GUIAS_DATA . "'>" . data_br(GUIAS_DATA) . '</time></p></div>'
-        . '<figure>' . arte_guia($slug, $g, true) . "$legenda</figure></header>"
-        . "<div class='guia-d'><aside><nav aria-label='Neste guia'><h2>Neste guia</h2><ol>$indice</ol></nav><div class='ver'><h2>Novelinhas em alta</h2>" . cartazes($outras) . "<a class='tudo' href='" . e(dora_url(LINGUAS['pt']['catalogo'])) . "' target='_blank' rel='noopener'>Ver o catálogo</a></div></aside>"
-        . "<div class='corpo'>" . implode('', array_slice($ps, 0, $meio)) . "<section class='series'><h2>" . e($titulo) . '</h2>' . cartazes($series) . $botao . '</section>' . implode('', array_slice($ps, $meio)) . '</div></div></article>'
+    return pagina_texto(['classe' => '', 'secao' => [url('guias'), 'Guias'], 'titulo' => $g['titulo'], 'resumo' => $g['desc'], 'rotulo' => 'Neste guia',
+        'data' => "Atualizado em <time datetime='" . GUIAS_DATA . "'>" . data_br(GUIAS_DATA) . '</time>',
+        'figura' => '<figure>' . arte_guia($slug, $g, true) . "$legenda</figure>",
+        'corpo' => fichas(formatar($g['corpo'])), 'series' => faixa_series(...$g['dora']), 'fim' => '',
+        'lateral' => lateral_series('Novelinhas em alta', array_slice(array_values(array_diff(SERIES_CAPA, $g['dora'][1])), 0, 3))])
         . secao('Veja também', lista_guias($g['mais']), 'guias', 'Todos os guias');
+}
+
+/**
+ * Página da matéria, em qualquer língua, com as relacionadas no fim. $outras: as demais matérias, a começar pelas da mesma categoria.
+ * $guia: endereço do guia do assunto. $dora: [título, séries, botão].
+ */
+function pagina_materia(array $a, string $secao, string $data, array $outras, array $dora, ?string $guia = null): string
+{
+    $foto = foto($a);
+    $legenda = $foto ? trim($foto['legenda'] . ($foto['credito'] !== '' ? ' ' . t('foto') . ': ' . $foto['credito'] : '')) : '';
+    $mais = array_slice($outras, 0, 3);
+    $ultimas = array_slice($outras, 3);
+    usort($ultimas, fn($x, $y) => $y['data'] <=> $x['data']);
+    $lis = '';
+    foreach (array_slice($ultimas, 0, 4) as $u) $lis .= "<li><a href='" . e(link_artigo($u)) . "'>" . capa($u, '84px') . '<h3>' . e($u['titulo']) . '</h3></a></li>';
+    [$titulo, $series] = $dora;
+    $lateral = $lis ? "<div class='ver'><h2>" . e(t('ultimas')) . "</h2><ul class='mini'>$lis</ul></div>" : lateral_series(t('dora_titulo'), array_slice($series, 4, 3) ?: array_slice(array_values(array_diff(SERIES_CAPA, $series)), 0, 3));
+    $fim = $a['fonte_url'] ? "<p class='fonte'>" . e(t('fonte')) . ": <a href='" . e($a['fonte_url']) . "' rel='noopener'>" . e($a['fonte_nome'] ?: $a['fonte_url']) . '</a></p>' : '';
+    if ($guia && ($g = guias()[$guia] ?? null)) $fim .= "<a class='ler-guia' href='" . url("guias/$guia") . "'>" . arte_guia($guia, $g) . "<div><p class='k'>Guia</p><h3>" . e($g['titulo']) . '</h3><p>' . e($g['desc']) . '</p></div></a>';
+    return pagina_texto(['classe' => 'noticia', 'secao' => [$secao, nome_categoria($a['categoria'])], 'titulo' => $a['titulo'], 'resumo' => $a['resumo'], 'rotulo' => t('nesta'),
+        'data' => "<time datetime='" . date('c', strtotime($a['data'])) . "'>" . e($data) . '</time>',
+        'figura' => '<figure>' . capa($a, '(max-width:760px) 100vw, 600px', true) . ($legenda !== '' ? '<figcaption>' . formatar($legenda) . '</figcaption>' : '') . '</figure>',
+        'corpo' => ($a['categoria'] === 'resumos' ? "<p class='aviso'>" . e(t('spoilers')) . '</p>' : '') . obras(fichas(formatar($a['corpo']))),
+        'series' => faixa_series($titulo, array_slice($series, 0, 4), $dora[2] ?? null), 'fim' => $fim, 'lateral' => $lateral])
+        . ($mais ? secao(e(t('continue')), grade($mais, 3), na_lingua(lingua() === 'pt' ? $a['categoria'] : ($a['categoria'] === 'kpop' ? 'kpop' : 'dramas')), e(t('ver_tudo'))) : '');
 }
 const GUIAS_CREDITOS = [
     'lee-je-hoon' => '[K-POPIT, CC BY 3.0, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lee_Je-Hoon_%EC%9D%B4%EC%A0%9C%ED%9B%88_at_CHANEL_photo_call_05.jpg)',

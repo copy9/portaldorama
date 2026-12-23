@@ -38,6 +38,7 @@ return [
     'assistir' => '<span>ショートドラマを</span>見る',
     'ultimas' => '新着',
     'ver_tudo' => 'すべて見る',
+    'nesta' => 'この記事の内容',
     'continue' => 'あわせて読みたい',
     'fonte' => '出典',
     'foto' => '写真',

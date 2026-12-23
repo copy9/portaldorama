@@ -38,6 +38,7 @@ return [
     'assistir' => 'Manood<span> ng short drama</span>',
     'ultimas' => 'Pinakabago',
     'ver_tudo' => 'Tingnan lahat',
+    'nesta' => 'Sa artikulong ito',
     'continue' => 'Basahin din',
     'fonte' => 'Pinagmulan',
     'foto' => 'Larawan',

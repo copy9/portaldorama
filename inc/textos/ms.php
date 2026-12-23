@@ -38,6 +38,7 @@ return [
     'assistir' => 'Tonton<span> drama pendek</span>',
     'ultimas' => 'Terkini',
     'ver_tudo' => 'Lihat semua',
+    'nesta' => 'Dalam artikel ini',
     'continue' => 'Teruskan membaca',
     'fonte' => 'Sumber',
     'foto' => 'Foto',
