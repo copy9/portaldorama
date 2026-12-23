@@ -34,7 +34,7 @@ function db(): PDO
     if (!$db->query("SELECT 1 FROM sqlite_master WHERE name='artigos'")->fetch()) {
         $db->beginTransaction();
         $db->exec('CREATE TABLE artigos(id INTEGER PRIMARY KEY, slug TEXT UNIQUE NOT NULL, categoria TEXT NOT NULL,
-            titulo TEXT NOT NULL, resumo TEXT NOT NULL, corpo TEXT NOT NULL, cena TEXT NOT NULL, imagem TEXT,
+            tag TEXT NOT NULL DEFAULT \'\', titulo TEXT NOT NULL, resumo TEXT NOT NULL, corpo TEXT NOT NULL, cena TEXT NOT NULL, imagem TEXT,
             fonte_nome TEXT, fonte_url TEXT, destaque INTEGER DEFAULT 0, publicado INTEGER DEFAULT 1, data TEXT NOT NULL)');
         $db->exec('CREATE TABLE agenda(id INTEGER PRIMARY KEY, data TEXT NOT NULL, titulo TEXT NOT NULL, onde TEXT NOT NULL, detalhe TEXT NOT NULL)');
         $db->exec('CREATE TABLE tentativas(ip TEXT NOT NULL, quando INTEGER NOT NULL)');

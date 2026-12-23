@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int)texto('id');
         $antes = $id ? (consulta('SELECT * FROM artigos WHERE id=?', [$id])[0] ?? null) : null;
         if ($id && !$antes) voltar('Essa matéria não existe mais.');
-        $c = ['categoria' => texto('categoria'), 'titulo' => texto('titulo'), 'resumo' => texto('resumo'), 'corpo' => texto('corpo'), 'cena' => texto('cena'),
+        $c = ['categoria' => texto('categoria'), 'tag' => mb_substr(texto('tag'), 0, 24), 'titulo' => texto('titulo'), 'resumo' => texto('resumo'), 'corpo' => texto('corpo'), 'cena' => texto('cena'),
               'fonte_nome' => texto('fonte_nome'), 'fonte_url' => texto('fonte_url'), 'destaque' => (int)isset($_POST['destaque']), 'publicado' => (int)isset($_POST['publicado'])];
         $quando = str_replace('T', ' ', texto('data')) . ':00';
         try {
@@ -119,15 +119,15 @@ elseif ($dentro && isset($_GET['nova'])) $editar = ['publicado' => 1, 'data' => 
 $v = fn(string $k) => e((string)($editar[$k] ?? ''));
 ?><!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel | Portal Dorama</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Unbounded:wght@600;800&display=swap">
 <link rel="stylesheet" href="<?= ativo('estilo.css') ?>">
 <style>
-.painel{max-width:860px;margin:auto;padding:28px 16px 70px;display:grid;gap:26px}
-form.f{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}
-.painel input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--linha);border-radius:10px;background:var(--fundo);color:var(--tinta);font-weight:400}
-.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}.m{display:flex;align-items:center;gap:10px;min-height:44px}.m input{width:22px;height:22px;accent-color:#d42a50}
-.b{display:inline-grid;place-items:center;min-height:46px;padding:8px 22px;border:0;border-radius:23px;background:var(--rosa);color:#fff;font-weight:700;text-decoration:none;cursor:pointer}.b.s{background:var(--claro);color:var(--tinta)}
-.l li{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:2px solid var(--linha)}.l li>div{flex:1}.l a.t{font-weight:700}
+.painel{max-width:900px;margin:auto;padding:34px 18px 80px;display:grid;gap:26px}.painel h1{font-size:34px}
+form.f{display:grid;gap:18px;background:var(--cartao);padding:26px;border-radius:30px}label{display:grid;gap:7px;font-weight:600}
+.painel input:not([type=checkbox]),select,textarea{width:100%;min-height:50px;padding:12px 18px;border:0;border-radius:18px;background:var(--campo);color:var(--tinta);font-weight:400}
+.dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}.m{display:flex;align-items:center;gap:12px;min-height:44px}.m input{width:22px;height:22px;accent-color:var(--rosa)}
+.b{display:inline-grid;place-items:center;min-height:48px;padding:8px 26px;border:0;border-radius:99px;background:var(--rosa);color:#1b0713;font-weight:800;text-decoration:none;cursor:pointer}.b.s{background:var(--campo);color:var(--tinta)}
+.l{display:grid;gap:10px}.l li{display:flex;gap:14px;align-items:center;padding:14px 18px;background:var(--cartao);border-radius:22px}.l li>div{flex:1}.l a.t{font-weight:700}
 .barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.dica{color:var(--suave);font-size:15px}
 </style></head><body><main class="painel">
 <div class="barra"><h1>Painel</h1><div class="barra"><a href="<?= url() ?>">Ver o site</a><?php if ($dentro): ?><form method="post"><?= csrf() ?><button class="b s" name="acao" value="sair">Sair</button></form><?php endif ?></div></div>
@@ -139,12 +139,13 @@ form.f{display:grid;gap:16px}label{display:grid;gap:6px;font-weight:600}
 <h2><?= empty($editar['id']) ? 'Nova matéria' : 'Editar matéria' ?></h2>
 <form class="f" method="post" enctype="multipart/form-data" action="<?= $aqui ?>"><?= csrf() ?><input type="hidden" name="id" value="<?= $v('id') ?>">
 <label>Título<input name="titulo" maxlength="160" required value="<?= $v('titulo') ?>"></label>
+<label>Nome curto, como “Tantara” (aparece na etiqueta da capa)<input name="tag" maxlength="24" value="<?= $v('tag') ?>"></label>
 <label>Resumo em uma frase<input name="resumo" maxlength="240" required value="<?= $v('resumo') ?>"></label>
 <div class="dois"><label>Categoria<select name="categoria"><?php foreach (CATEGORIAS as $s => $c): ?><option value="<?= $s ?>"<?= $v('categoria') === $s ? ' selected' : '' ?>><?= $c[0] ?></option><?php endforeach ?></select></label>
 <label>Publicar em<input type="datetime-local" name="data" required value="<?= e(str_replace(' ', 'T', substr((string)($editar['data'] ?? ''), 0, 16))) ?>"></label></div>
 <label>Texto<textarea name="corpo" rows="16" required><?= $v('corpo') ?></textarea></label>
 <p class="dica">Deixe uma linha em branco entre parágrafos. Use ## para subtítulo, - para lista, **negrito**, [texto](https://link) e “:: Nome | 17,1” para barra de audiência.</p>
-<div class="dois"><label>Capa ilustrada<select name="cena"><?php foreach (CENAS as $s => $n): ?><option value="<?= $s ?>"<?= $v('cena') === $s ? ' selected' : '' ?>><?= $n ?></option><?php endforeach ?></select></label>
+<div class="dois"><label>Capa em 3D<select name="cena"><?php foreach (CENAS as $s => $n): ?><option value="<?= $s ?>"<?= $v('cena') === $s ? ' selected' : '' ?>><?= $n ?></option><?php endforeach ?></select></label>
 <label>Ou envie uma foto (JPG, PNG, WebP)<input type="file" name="imagem" accept="image/jpeg,image/png,image/webp"></label></div>
 <?php if (!empty($editar['imagem'])): ?><label class="m"><input type="checkbox" name="sem_imagem"> Remover a foto atual</label><?php endif ?>
 <div class="dois"><label>Nome da fonte<input name="fonte_nome" value="<?= $v('fonte_nome') ?>"></label><label>Link da fonte<input type="url" name="fonte_url" value="<?= $v('fonte_url') ?>"></label></div>

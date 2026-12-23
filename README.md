@@ -23,7 +23,8 @@ O banco é criado no primeiro acesso, com as matérias de `inc/sementes.php`. Na
 
 - Matérias e agenda: painel
 - Estações da rádio: `inc/radios.php`
-- Capas ilustradas: `inc/cenas.php`
+- Capas em 3D: imagens em `img/`, lista em `inc/cenas.php` e cores de fundo em `estilo.css` (`.c-nome`)
+- Modelos 3D das capas: `ferramentas/capas/gerar.py` (Blender, opcional)
 - Cores e layout: `estilo.css`
 
 A rádio é transmitida por [LISTEN.moe](https://listen.moe).
