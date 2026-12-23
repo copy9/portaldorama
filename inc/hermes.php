@@ -643,7 +643,7 @@ function hermes_apos_visita(): void
 
 /* ---------- painel ---------- */
 
-function hermes_acao(string $acao): never
+function hermes_acao(string $acao): void
 {
     if ($acao === 'hermes_agora') {
         if (!hermes_tem_ia(hermes_config())) voltar('Cole e salve a chave do Gemini primeiro.', '?hermes=1');

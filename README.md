@@ -1,6 +1,6 @@
 # Portal Dorama
 
-Site de notícias, novidades e resumos de doramas, com rádio K-pop ao vivo. PHP 8.1+ e SQLite, sem dependências para instalar.
+Site de notícias, novidades e resumos de doramas, com rádio K-pop ao vivo. PHP 8.0+ e SQLite, sem dependências para instalar.
 
 ## Rodar no computador
 

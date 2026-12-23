@@ -15,7 +15,7 @@ $aqui = url('admin.php');
 $acao = (string)($_POST['acao'] ?? '');
 $erro = '';
 
-function voltar(string $aviso, string $q = ''): never
+function voltar(string $aviso, string $q = ''): void
 {
     $_SESSION['aviso'] = $aviso;
     header('Location: ' . url('admin.php') . $q);
