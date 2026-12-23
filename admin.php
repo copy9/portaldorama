@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/inc/base.php';
 require __DIR__ . '/inc/cenas.php';
+require __DIR__ . '/inc/hermes.php';
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => ($_SERVER['HTTPS'] ?? '') === 'on']);
 session_name('portal');
 session_start();
@@ -58,6 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if (empty($_SESSION['ok'])) voltar('Entre para continuar.');
     if ($acao === 'sair') { $_SESSION = []; session_regenerate_id(true); header('Location: ' . $aqui); exit; }
+
+    if (str_starts_with($acao, 'hermes_')) hermes_acao($acao);
 
     if ($acao === 'salvar') {
         $id = (int)texto('id');
@@ -152,8 +155,8 @@ form.f{display:grid;gap:18px;background:var(--cartao);padding:26px;border-radius
 <label class="m"><input type="checkbox" name="publicado"<?= !empty($editar['publicado']) ? ' checked' : '' ?>> Publicar (desmarque para rascunho)</label>
 <label class="m"><input type="checkbox" name="destaque"<?= !empty($editar['destaque']) ? ' checked' : '' ?>> Manchete da página inicial</label>
 <div class="barra"><button class="b" name="acao" value="salvar">Salvar</button><a href="<?= $aqui ?>">Cancelar</a></div></form>
-<?php else: ?>
-<div class="barra"><h2>Matérias</h2><a class="b" href="?nova=1">Nova matéria</a></div>
+<?php elseif (isset($_GET['hermes'])): require __DIR__ . '/inc/hermes-painel.php'; else: ?>
+<div class="barra"><h2>Matérias</h2><div class="barra"><a class="b s" href="?hermes=1">Hermes</a><a class="b" href="?nova=1">Nova matéria</a></div></div>
 <ul class="l"><?php foreach (consulta('SELECT id,titulo,categoria,data,publicado,destaque FROM artigos ORDER BY data DESC') as $a): ?>
 <li><div><a class="t" href="?editar=<?= $a['id'] ?>"><?= e($a['titulo']) ?></a><p class="dica"><?= CATEGORIAS[$a['categoria']][0] ?? '' ?>, <?= data_br($a['data']) ?><?= !$a['publicado'] ? ', rascunho' : ($a['data'] > date('Y-m-d H:i:s') ? ', agendada' : '') ?><?= $a['destaque'] ? ', manchete' : '' ?></p></div>
 <form method="post"><?= csrf() ?><input type="hidden" name="id" value="<?= $a['id'] ?>"><button class="b s" name="acao" value="apagar" onclick="return confirm('Apagar esta matéria?')">Apagar</button></form></li><?php endforeach ?></ul>

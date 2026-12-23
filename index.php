@@ -2,6 +2,9 @@
 require __DIR__ . '/inc/base.php';
 require __DIR__ . '/inc/cenas.php';
 require __DIR__ . '/inc/layout.php';
+require __DIR__ . '/inc/hermes.php';
+if (isset($_GET['hermes'])) { ignore_user_abort(true); http_response_code(204); hermes_no_horario(); exit; }
+register_shutdown_function('hermes_apos_visita');
 
 $rota = trim(rawurldecode(substr(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/', strlen(BASE))), '/');
 $partes = explode('/', $rota);

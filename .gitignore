@@ -1,4 +1,5 @@
 data/*.sqlite*
 data/config.php
+data/hermes.lock
 uploads/*
 !uploads/.htaccess
