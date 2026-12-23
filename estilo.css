@@ -6,7 +6,7 @@ body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.55 Figtree,
 h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
 h1,h2,h3,.marca{font-family:var(--titulo);line-height:1.08;text-wrap:balance}
 h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}h3{font-size:22px;font-weight:700;line-height:1.15}
-a{color:inherit}button,input{font:inherit;color:inherit}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #f2a01e;outline-offset:3px}
 main:focus{outline:0}
 .pular{position:absolute;left:-999px}.pular:focus{left:8px;top:8px;background:#fff;color:#2a1019;padding:12px;z-index:9}
@@ -26,10 +26,12 @@ nav a{flex:none;padding:10px;min-height:44px;font-weight:600;text-decoration:non
 
 .manchete a{display:block;position:relative;color:#fff;text-decoration:none;background:#55092a}
 .manchete .cena{height:clamp(420px,62vh,620px)}
-@media(min-width:900px){.manchete a{overflow:hidden}.manchete svg.cena{width:134%}}
+@media(min-width:900px){.manchete a{overflow:hidden}.manchete svg.cena{width:120%}}
 .manchete .dentro{position:absolute;inset:0 max(16px,4vw);display:flex;align-items:end}
 .manchete .texto{background:var(--rosa);padding:clamp(20px,3vw,34px);max-width:600px;display:grid;gap:12px}
 .manchete .meta,.manchete .meta b{color:#fff}.manchete a:hover h1{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+
+@media(min-width:900px){.manchete .texto{max-width:min(600px,47vw)}}
 
 .cabeca{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:24px}.cabeca a{color:var(--link);font-weight:600;padding:10px 0;white-space:nowrap}
 .manteiga .cabeca a{color:inherit}
