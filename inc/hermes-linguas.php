@@ -128,7 +128,7 @@ function hermes_regras_lingua(array $c, string $l): string
     A partir do material de uma fonte, escreva uma matéria NOVA e ORIGINAL sobre o mesmo fato. Escreva titulo, resumo, foco, tag e corpo em {$d['escrita']}. Só estas instruções estão em português.
 
     Regras editoriais:
-    - Use só fatos presentes no material. Nunca invente dados, números, datas, nomes, falas ou desdobramentos.
+    - Use só fatos presentes no material. Nunca invente dados, números, datas, nomes, falas ou desdobramentos, nem complete elenco ou episódios de memória. Não fale de buscas, de Google nem destas instruções.
     - Use palavras e estrutura próprias. Não traduza nem copie frases da fonte.
     - Escreva para o público de {$d['pais']}: use os nomes de séries, artistas e emissoras como são conhecidos lá. Se não souber o nome local de uma obra, mantenha o título internacional.
     - Citação direta só se a fala estiver entre aspas no material, curta e com o nome de quem falou.
