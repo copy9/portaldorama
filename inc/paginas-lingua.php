@@ -26,10 +26,10 @@ if ($sub === '') {
     $lista = consulta("SELECT * FROM artigos WHERE $onde AND categoria" . ($sub === 'kpop' ? '=' : '<>') . "'kpop' ORDER BY data DESC, id LIMIT 13 OFFSET " . ($p - 1) * 12, $v);
     $ir = fn(int $n, string $k) => "<a href='" . url("$l/$sub?p=$n") . "'>" . e(t($k)) . '</a>';
     $nav = ($p > 1 ? $ir($p - 1, 'recentes') : '') . (count($lista) > 12 ? $ir($p + 1, 'antigas') : '');
-    pagina(t($sub), t($sub . '_desc'), $cab(t($sub), t($sub . '_desc')) . ($lista ? grade(array_slice($lista, 0, 12), 3) : '<p>' . e(t('vazio')) . '</p>') . "<p class='paginas'>$nav</p>" . chamada_lingua(), ['atual' => $sub, 'caminho' => "$l/$sub"]);
+    pagina(t($sub), t($sub . '_desc'), $cab(t($sub), t($sub . '_desc')) . ($lista ? grade(array_slice($lista, 0, 12), 3) : '<p>' . e(t('vazio')) . '</p>') . "<p class='paginas'>$nav</p>" . chamada_lingua(), ['busca' => t($sub) . ': ' . rtrim(t($sub . '_desc'), '.。') . ' | Portal Dorama', 'atual' => $sub, 'caminho' => "$l/$sub"]);
 } elseif ($sub === 'radio') {
     $k = consulta("SELECT * FROM artigos WHERE $onde AND categoria='kpop' ORDER BY data DESC LIMIT 2", $v);
-    pagina(t('radio_nome'), t('radio_desc'), bloco_radio('h1') . ($k ? secao(e(t('continue')), grade($k, 2)) : ''), ['atual' => 'radio', 'caminho' => "$l/radio"]);
+    pagina(t('radio_nome'), t('radio_desc'), bloco_radio('h1') . ($k ? secao(e(t('continue')), grade($k, 2)) : ''), ['busca' => t('radio_nome') . ': ' . rtrim(t('radio_desc'), '.。') . ' | Portal Dorama', 'atual' => 'radio', 'caminho' => "$l/radio"]);
 } elseif ($sub === 'busca') {
     $q = trim(is_string($_GET['q'] ?? null) ? $_GET['q'] : '');
     $lista = consulta("SELECT * FROM artigos WHERE $onde AND (titulo LIKE :b ESCAPE '\\' OR resumo LIKE :b ESCAPE '\\' OR corpo LIKE :b ESCAPE '\\') ORDER BY data DESC LIMIT 40", $v + [':b' => '%' . addcslashes($q, '%_\\') . '%']);

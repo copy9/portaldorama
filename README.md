@@ -45,6 +45,14 @@ Sem o cron, a rodada começa na primeira visita depois do horário.
 
 Precisa das extensões curl, dom, mbstring, simplexml e sodium do PHP.
 
+### As outras nove línguas
+
+Em cada horário o Hermes escreve primeiro em português e depois nas outras línguas, uma por vez, continuando a cada passada do cron até acabar a fila. O padrão é 2 matérias por dia em cada língua (campo *Por dia em cada outra língua*, de 0 a 3). Ele procura no Bing Notícias do país as palavras mais buscadas de lá e escreve direto na língua, sem traduzir as matérias do Brasil. Texto na língua errada ou com menos de 600 caracteres não é publicado. Quando as cotas grátis das IAs acabam, o resto da fila é cancelado e o próximo horário tenta de novo.
+
+## Línguas
+
+Português na raiz e as outras em `/en`, `/es`, `/vi`, `/id`, `/ms`, `/th`, `/fil`, `/zh` e `/ja`, cada uma com notícias próprias. Em `inc/linguas.php` ficam o país, as palavras mais buscadas e o catálogo da Doraimando de cada língua; em `inc/textos/` os textos da interface; em `inc/noticias/` as três notícias iniciais, que entram no banco uma única vez, sem mexer no que já existe.
+
 ## Guias e links para a Doraimando
 
 O portal leva visitantes para a doraimando.com: botão no topo, faixa de séries na página inicial, em cada guia e no fim de toda matéria (inclusive as do Hermes) e links no rodapé.
@@ -56,7 +64,7 @@ O portal leva visitantes para a doraimando.com: botão no topo, faixa de séries
 ## Onde mexer
 
 - Matérias e agenda: painel
-- Hermes: `inc/hermes.php` (motor), `inc/hermes-seo.php` (checagem de SEO) e `inc/painel/hermes.php` (tela)
+- Hermes: `inc/hermes.php` (motor), `inc/hermes-seo.php` (checagem de SEO), `inc/hermes-linguas.php` (outras línguas) e `inc/painel/hermes.php` (tela)
 - Estações da rádio: `inc/radios.php`
 - Fotos e créditos das matérias iniciais: `img/fotos/` e `inc/fotos.php`. Sem foto, o site monta uma capa só com a etiqueta da matéria
 - Cores e layout do site: `estilo.css`

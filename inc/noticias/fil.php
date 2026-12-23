@@ -83,7 +83,7 @@ TXT,
         'foco' => 'Chinese drama', 'categoria' => 'noticias', 'tag' => 'Chinese drama',
         'titulo' => 'Chinese drama 2026: limang pinakasikat at saan mapapanood',
         'resumo' => 'Limang Chinese drama ang namayagpag noong 2026, mula Pursuit of Jade hanggang The Early Spring. Alamin ang kuwento, cast at bilang ng episode.',
-        'foto' => ['zhang-linghe', '50% 15%', 'Si Zhang Linghe, bida ng Chinese drama na Pursuit of Jade.'],
+        'foto' => ['zhang-linghe', '50% 32%', 'Si Zhang Linghe, bida ng Chinese drama na Pursuit of Jade.'],
         'fonte' => ['Gulf News', 'https://gulfnews.com/entertainment/5-chinese-dramas-that-ruled-2026-with-swords-tears-and-red-flags-pursuit-of-jade-to-the-early-spring-1.500780988'],
         'corpo' => <<<'TXT'
 Mas marami nang Pilipino ang naghahanap ng Chinese drama ngayong taon. Hindi na nakapagtataka, dahil dalawang serye mula sa China ang umakyat sa mga global chart. Pinili ng Gulf News ang limang pinakatumatak noong 2026.

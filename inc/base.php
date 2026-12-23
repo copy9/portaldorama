@@ -121,7 +121,8 @@ function formatar(string $txt): string
     $txt = str_replace('](/', '](' . site_url(), $txt); // Link interno.
     $linha = function (string $s): string {
         $s = preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', e($s));
-        return preg_replace('~\[([^\]]+)\]\((https?://[^\s)]+)\)~u', '<a href="$2" rel="noopener">$1</a>', $s);
+        $s = preg_replace('~\[([^\]]+)\]\((https?://[^\s)]+)\)~u', '<a href="$2" rel="noopener">$1</a>', $s);
+        return preg_replace_callback('~(?<=href=")[^"]+~', fn($m) => preg_replace_callback('/[^\x00-\x7F]+/', fn($x) => rawurlencode($x[0]), $m[0]), $s);
     };
     $html = '';
     foreach (preg_split('/\R{2,}/u', trim($txt)) as $bloco) {

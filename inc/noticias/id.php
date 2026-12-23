@@ -42,7 +42,7 @@ TXT,
         'foco' => 'drama China terbaru', 'categoria' => 'noticias', 'tag' => 'Dracin',
         'titulo' => 'Drama China terbaru 2026: 5 judul yang paling ramai',
         'resumo' => 'Lima drama China terbaru yang paling ramai pada 2026, dari Pursuit of Jade sampai The Early Spring, lengkap dengan pemain, cerita, dan jumlah episode.',
-        'foto' => ['zhang-linghe', '50% 15%', 'Zhang Linghe, pemeran utama drama China terbaru Pursuit of Jade.'],
+        'foto' => ['zhang-linghe', '50% 32%', 'Zhang Linghe, pemeran utama drama China terbaru Pursuit of Jade.'],
         'fonte' => ['Gulf News', 'https://gulfnews.com/entertainment/5-chinese-dramas-that-ruled-2026-with-swords-tears-and-red-flags-pursuit-of-jade-to-the-early-spring-1.500780988'],
         'corpo' => <<<'TXT'
 Drama China terbaru makin sering mengisi daftar tontonan di Indonesia. Tahun ini, dua judul bahkan bersaing di papan atas layanan streaming dunia. Gulf News merangkum lima dracin yang paling menonjol sepanjang 2026.

@@ -46,7 +46,7 @@ TXT,
         'foco' => '陸劇推薦', 'categoria' => 'noticias', 'tag' => '陸劇',
         'titulo' => '陸劇推薦2026：從《逐玉》到《早春晴朗》，五部必看好劇',
         'resumo' => '陸劇推薦2026年度精選：《逐玉》《早春晴朗》等五部話題作的劇情、演員、集數與播出平台一次整理，古裝與現代都有，新手也能快速找到想追的那一部。',
-        'foto' => ['zhang-linghe', '50% 15%', '陸劇推薦名單中《逐玉》的男主角張凌赫'],
+        'foto' => ['zhang-linghe', '50% 32%', '陸劇推薦名單中《逐玉》的男主角張凌赫'],
         'fonte' => ['Gulf News', 'https://gulfnews.com/entertainment/5-chinese-dramas-that-ruled-2026-with-swords-tears-and-red-flags-pursuit-of-jade-to-the-early-spring-1.500780988'],
         'corpo' => <<<'TXT'
 陸劇推薦名單年年更新，2026年的重點是《逐玉》與《早春晴朗》。前者帶起古裝熱潮，後者則登上台灣Netflix週榜冠軍。我們依照類型整理五部話題作，並附上集數與平台。

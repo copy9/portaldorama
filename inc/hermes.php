@@ -4,6 +4,7 @@
  * Também recebe as matérias assinadas da Rede Hermes. Adaptado do plugin Hermes 1.9.3 para WordPress.
  */
 require_once __DIR__ . '/hermes-seo.php';
+require_once __DIR__ . '/hermes-linguas.php';
 const HERMES_MODELOS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 /** Reservas grátis, no formato da OpenAI: [endereço, modelos de texto, modelos que veem fotos]. */
 const HERMES_RESERVAS = [
@@ -12,11 +13,17 @@ const HERMES_RESERVAS = [
 ];
 /** Segundos entre chamadas à IA, para caber no limite por minuto do plano grátis. */
 const HERMES_PAUSA = 7;
+/** Segundos em que um modelo esgotado ou sem resposta fica de fora. Cada rodada marcada tenta todos de novo. */
+const HERMES_DESCANSO = 10800;
+/** Nenhuma matéria sai com menos caracteres que isto. */
+const HERMES_MINIMO = 600;
 const HERMES_CHAVES = ['chave', 'groq', 'openrouter', 'pexels'];
 const HERMES_PADRAO = [
-    'ativo' => '0', 'chave' => '', 'groq' => '', 'openrouter' => '', 'pexels' => '', 'buscas' => '', 'estilo' => '', 'pedido' => '0', 'por_rodada' => '2', 'horarios' => '08:00, 12:00, 18:00', 'idade' => '36', 'palavras' => '500', 'rascunho' => '0', 'fotos' => '0',
+    'ativo' => '0', 'chave' => '', 'groq' => '', 'openrouter' => '', 'pexels' => '', 'buscas' => '', 'estilo' => '', 'pedido' => '0', 'por_rodada' => '2', 'por_dia_linguas' => '2', 'horarios' => '08:00, 12:00, 18:00', 'idade' => '36', 'palavras' => '500', 'rascunho' => '0', 'fotos' => '0',
     'fontes' => "Soompi | https://www.soompi.com/feed\nWhat's on Netflix | https://www.whats-on-netflix.com/news/k-dramas/feed/",
     'rede' => '0', 'site' => '', 'ultima' => '0', 'rede_ultima' => '0',
+    // Línguas que ainda vão escrever e modelos de IA parados (nome => até quando).
+    'fila' => '', 'ia_fora' => '{}',
 ];
 const HERMES_REDE = 'https://script.google.com/macros/s/AKfycbxf3Jl8DvbHoHtxrafgCYkHYKgZrBiPVdJnLDPdJsYgUSo00wX6rsCoRl2pqBNibdfS/exec';
 const HERMES_CHAVE_PUBLICA = 'K4Gvix9Xe+p2Lk+J8/im5T3f7+1SdJehtcoy55uWhds=';
@@ -99,6 +106,7 @@ function hermes_pendente(array $c, int $agora): array
     return [
         'pedido' => $c['pedido'] === '1',
         'rodada' => $c['ativo'] === '1' && hermes_tem_ia($c) && hermes_marcado($c, $agora) > (int)$c['ultima'],
+        'fila' => $c['ativo'] === '1' && $c['fila'] !== '' && hermes_tem_ia($c),
         'rede' => $c['rede'] === '1' && $c['site'] !== '' && $agora - (int)$c['rede_ultima'] >= 1800,
     ];
 }
@@ -171,9 +179,10 @@ function hermes_xml(string $end, ?string &$pagina = null): ?SimpleXMLElement
 }
 
 /** Busca por assunto no Bing Notícias, que traz o endereço real da matéria. */
-function hermes_buscar(string $termo, int $desde): ?array
+function hermes_buscar(string $termo, int $desde, string $l = 'pt'): ?array
 {
-    return hermes_ler_fonte('', 'https://www.bing.com/news/search?' . http_build_query(['q' => $termo, 'format' => 'rss', 'setlang' => 'pt-br', 'cc' => 'BR', 'qft' => 'interval="' . (time() - $desde <= 86400 ? 7 : 8) . '"']), $desde, false);
+    [$pais, $lang] = LINGUAS[$l]['bing'];
+    return hermes_ler_fonte('', 'https://www.bing.com/news/search?' . http_build_query(['q' => $termo, 'format' => 'rss', 'setlang' => $lang, 'cc' => $pais, 'qft' => 'interval="' . (time() - $desde <= 86400 ? 7 : 8) . '"']), $desde, false);
 }
 
 /** Notícias de um feed RSS ou Atom, ou null se não deu para ler. */
@@ -220,7 +229,7 @@ function hermes_texto_da_pagina(string $end): string
     $ps = [];
     if ($raiz) foreach ($x->query('.//p', $raiz) as $p) {
         $t = hermes_limpo(htmlspecialchars($p->textContent));
-        if (mb_strlen($t) >= 40) $ps[] = $t;
+        if (max(mb_strlen($t), strlen($t) / 2) >= 40) $ps[] = $t; // Chinês e japonês dizem mais em menos letras.
     }
     return mb_substr(implode("\n\n", array_unique($ps)), 0, 12000);
 }
@@ -248,7 +257,7 @@ function hermes_chamar(array $c, string $quem, string $modelo, string $sistema, 
         $corpo = ['systemInstruction' => ['parts' => [['text' => $sistema]]], 'contents' => [['role' => 'user', 'parts' => $ps]], 'generationConfig' => ['responseMimeType' => 'application/json', 'maxOutputTokens' => 16384]];
     } else {
         // O plano grátis do Groq aceita poucos tokens por minuto.
-        if ($quem === 'groq') $partes = array_map(fn($p) => is_string($p) ? mb_substr($p, 0, 9000) : $p, $partes);
+        if ($quem === 'groq') $partes = array_map(fn($p) => is_string($p) ? mb_strcut($p, 0, 9000) : $p, $partes);
         $ps = array_map(fn($p) => is_string($p) ? ['type' => 'text', 'text' => $p] : ['type' => 'image_url', 'image_url' => ['url' => 'data:' . $p['mime'] . ';base64,' . base64_encode($p['dados'])]], $partes);
         $end = HERMES_RESERVAS[$quem][0];
         $cab = 'Authorization: Bearer ' . $c[$quem];
@@ -264,8 +273,9 @@ function hermes_ia(array $c, string $sistema, array $partes): array
     static $fora = [], $ultima = 0;
     $foto = (bool)array_filter($partes, 'is_array');
     $formato = null;
+    $paradas = array_filter(json_decode(hermes_config()['ia_fora'], true) ?: [], fn($ate) => $ate > time());
     foreach (hermes_ias($c, $foto) as [$quem, $m]) {
-        if (isset($fora["$quem:$m"])) continue;
+        if (isset($fora["$quem:$m"]) || isset($paradas["$quem:$m"])) continue;
         for ($n = 0; $n < 3; $n++) {
             if (!isset($GLOBALS['hermes_http'])) sleep(max(0, $ultima + HERMES_PAUSA - time()));
             $ultima = time();
@@ -280,6 +290,8 @@ function hermes_ia(array $c, string $sistema, array $partes): array
         }
         if ($cod !== 200) {
             $fora["$quem:$m"] = 1;
+            // Cota esgotada ou serviço sem resposta: as próximas da fila nem tentam por algumas horas.
+            if (!in_array($cod, [400, 413, 422], true)) hermes_guardar(['ia_fora' => json_encode($paradas = ["$quem:$m" => time() + HERMES_DESCANSO] + $paradas)]);
             hermes_registrar("IA $m indisponível: " . ($cod === 429 ? 'cota grátis esgotada' : mb_substr($msg, 0, 160)) . '.');
             continue;
         }
@@ -299,7 +311,8 @@ function hermes_ia(array $c, string $sistema, array $partes): array
 function hermes_regras(array $c): string
 {
     $cats = implode("\n", array_map(fn($k, $v) => "- $k: {$v[1]}", array_keys(CATEGORIAS), CATEGORIAS));
-    $ja = implode("\n", array_map(fn($a) => '- ' . $a['titulo'], consulta('SELECT titulo FROM artigos ORDER BY data DESC LIMIT 40')));
+    $ja = implode("\n", array_map(fn($a) => '- ' . $a['titulo'], consulta("SELECT titulo FROM artigos WHERE lingua='pt' ORDER BY data DESC LIMIT 40")));
+    $buscas = implode(', ', LINGUAS['pt']['palavras']);
     $estilo = $c['estilo'] !== '' ? "\n\nOrientações de estilo do editor do site:\n{$c['estilo']}" : '';
     return <<<TXT
     Você é editor do Portal Dorama, site brasileiro de notícias de doramas e K-pop, e especialista em SEO.
@@ -316,6 +329,7 @@ function hermes_regras(array $c): string
 
     Regras de SEO e leitura:
     - foco: frase-chave de 2 a 4 palavras, específica do fato, como um leitor buscaria no Google. Sem pontuação.
+    - Buscas com mais de 10 mil por mês no Brasil: $buscas. Se a notícia tratar mesmo de uma delas, coloque-a no foco ou no texto, de forma natural.
     - titulo: de 40 a 70 caracteres, com o foco exato, de preferência no começo.
     - resumo: de 110 a 155 caracteres, com o foco exato uma vez.
     - O foco exato aparece na primeira frase e cerca de uma vez a cada 100 palavras.
@@ -339,9 +353,10 @@ function hermes_regras(array $c): string
 }
 
 /** Escreve e revisa até duas vezes o que não passar na checagem de SEO. */
-function hermes_redigir(array $c, string $pedido): array
+function hermes_redigir(array $c, string $pedido, string $l = 'pt'): array
 {
-    $regras = hermes_regras($c);
+    $regras = $l === 'pt' ? hermes_regras($c) : hermes_regras_lingua($c, $l);
+    $conferir = fn(array $a) => $l === 'pt' ? hermes_seo($a, (int)$c['palavras']) : hermes_seo_lingua($a, $l);
     $ler = function (array $partes) use ($c, $regras): array {
         $r = array_map(fn($v) => is_string($v) ? trim($v) : $v, hermes_ia($c, $regras, $partes));
         if (!empty($r['pular'])) return $r;
@@ -350,13 +365,18 @@ function hermes_redigir(array $c, string $pedido): array
         return $r;
     };
     $a = $ler([$pedido]);
-    for ($n = 0; $n < 2 && empty($a['pular']) && ($falhas = hermes_seo($a, (int)$c['palavras'])); $n++) {
+    for ($n = 0; $n < 2 && empty($a['pular']) && ($falhas = $conferir($a)); $n++) {
         try {
             $b = $ler([$pedido, "Sua versão anterior:\n" . json_encode($a, JSON_UNESCAPED_UNICODE), "Corrija TODOS os itens abaixo, sem mudar os fatos, e devolva o JSON completo de novo:\n- " . implode("\n- ", $falhas)]);
         } catch (RuntimeException) { break; } // Sem revisão, vale a versão que já está pronta.
         if (!empty($b['pular'])) break;
         // Só troca se a revisão não piorou.
-        if (count(hermes_seo($b, (int)$c['palavras'])) <= count($falhas)) $a = $b;
+        if (count($conferir($b)) <= count($falhas)) $a = $b;
+    }
+    if (empty($a['pular'])) {
+        if ($l !== 'pt' && ($e = hermes_lingua_errada($a['corpo'], $l))) throw new RuntimeException($e);
+        if (($n = mb_strlen($a['corpo'])) < HERMES_MINIMO) throw new RuntimeException("o texto ficou com $n caracteres; o mínimo é " . HERMES_MINIMO);
+        if ($n = count($conferir($a))) hermes_registrar("“{$a['titulo']}” ficou com $n ponto" . ($n > 1 ? 's' : '') . ' de SEO a melhorar: ' . implode(' ', $conferir($a)));
     }
     return $a;
 }
@@ -447,11 +467,12 @@ function hermes_foto(array $c, array $a): ?array
 function hermes_publicar(array $a): string
 {
     hermes_db();
-    $base = $slug = criar_slug($a['titulo']);
+    $lingua = $a['lingua'] ?? 'pt';
+    $base = $slug = hermes_slug($a, $lingua);
     for ($i = 2; consulta('SELECT 1 FROM artigos WHERE slug=?', [$slug]); $i++) $slug = "$base-$i";
     $cat = isset(CATEGORIAS[$a['categoria'] ?? '']) ? $a['categoria'] : 'noticias';
     $l = [
-        'slug' => $slug, 'categoria' => $cat, 'tag' => mb_substr((string)($a['tag'] ?? ''), 0, 24), 'titulo' => mb_substr($a['titulo'], 0, 160), 'resumo' => mb_substr($a['resumo'], 0, 240), 'corpo' => $a['corpo'],
+        'slug' => $slug, 'lingua' => $lingua, 'foco' => mb_substr((string)($a['foco'] ?? ''), 0, 60), 'categoria' => $cat, 'tag' => mb_substr((string)($a['tag'] ?? ''), 0, 24), 'titulo' => mb_substr($a['titulo'], 0, 160), 'resumo' => mb_substr($a['resumo'], 0, 240), 'corpo' => $a['corpo'],
         'cena' => isset(CENAS[$a['cena'] ?? '']) ? $a['cena'] : ['noticias' => 'tv', 'novidades' => 'claquete', 'resumos' => 'retrato', 'kpop' => 'show'][$cat],
         'imagem' => $a['imagem'] ?? null, 'fonte_nome' => $a['fonte_nome'] ?? '', 'fonte_url' => $a['fonte_url'] ?? '', 'publicado' => (int)($a['publicado'] ?? 1), 'data' => date('Y-m-d H:i:s'),
         'origem' => $a['origem'] ?? 'hermes', 'credito' => $a['credito'] ?? '',
@@ -460,17 +481,23 @@ function hermes_publicar(array $a): string
     return $slug;
 }
 
-/** Lê as fontes e publica até $limite matérias. Devolve quantas criou. */
-function hermes_rodada(array $c, int $limite): int
+/** Lê as fontes e publica até $limite matérias na língua pedida. Devolve quantas criou; $parou avisa que não há IA disponível. */
+function hermes_rodada(array $c, int $limite, string $l = 'pt', ?bool &$parou = null): int
 {
     if (!hermes_tem_ia($c)) { hermes_registrar('Falta a chave da IA.', 'erro'); return 0; }
-    hermes_registrar('Lendo as fontes.');
-    $filas = [];
-    $desde = time() - 3600 * (int)$c['idade'];
-    $feita = fn(array $i) => hermes_visto(md5($i['link'])) || hermes_visto('t' . md5(hermes_norma($i['titulo'])));
-    $marcar = function (array $i): void { hermes_marcar(md5($i['link'])); hermes_marcar('t' . md5(hermes_norma($i['titulo']))); };
-    $lidas = array_map(fn($f) => [$f[0], hermes_ler_fonte($f[0], $f[1], $desde)], hermes_fontes($c['fontes']));
-    foreach (hermes_linhas($c['buscas']) as $b) $lidas[] = ["busca “{$b}”", hermes_buscar($b, $desde)];
+    $em = $l === 'pt' ? '' : LINGUAS[$l]['nome'] . ': ';
+    hermes_registrar($em . 'Lendo as fontes.');
+    $filas = $lidas = [];
+    // Em alguns países sai pouca notícia por dia: fora do Brasil, aceita as dos últimos três dias.
+    $desde = time() - 3600 * ($l === 'pt' ? (int)$c['idade'] : max(72, (int)$c['idade']));
+    // Sem acento nem pontuação; em outra escrita, onde isso apagaria o título, vale ele inteiro.
+    $chave = fn(string $t) => strlen($n = hermes_norma($t)) > mb_strlen($t) / 2 ? $n : mb_strtolower($t);
+    $feita = fn(array $i) => hermes_visto(md5($i['link'])) || hermes_visto('t' . md5($chave($i['titulo'])));
+    $marcar = function (array $i) use ($chave): void { hermes_marcar(md5($i['link'])); hermes_marcar('t' . md5($chave($i['titulo']))); };
+    // Nas outras línguas vêm primeiro as notícias do próprio país, achadas pelas palavras mais buscadas nele.
+    if ($l !== 'pt') foreach (hermes_palavras_da_vez($l) as $b) $lidas[] = ["busca “{$b}”", hermes_buscar($b, $desde, $l)];
+    foreach (hermes_fontes($c['fontes']) as $f) $lidas[] = [$f[0], hermes_ler_fonte($f[0], $f[1], $desde)];
+    if ($l === 'pt') foreach (hermes_linhas($c['buscas']) as $b) $lidas[] = ["busca “{$b}”", hermes_buscar($b, $desde)];
     foreach ($lidas as [$nome, $itens]) {
         if ($itens === null) hermes_registrar("Não consegui ler: $nome.", 'erro');
         $novos = array_values(array_filter($itens ?? [], fn($i) => !$feita($i)));
@@ -489,12 +516,13 @@ function hermes_rodada(array $c, int $limite): int
         $tentativas++;
         if (mb_strlen($material) < 300) { $marcar($item); hermes_registrar("Pulei “{$item['titulo']}”: pouco texto na fonte."); continue; }
         @set_time_limit(900); // Cada matéria tem o seu tempo; no Windows as esperas também contam.
-        hermes_registrar("Escrevendo sobre “{$item['titulo']}”.");
+        hermes_registrar("{$em}Escrevendo sobre “{$item['titulo']}”.");
         try {
-            $a = hermes_redigir($c, "Escreva a matéria a partir deste material.\n\n<material>\nFonte: {$item['fonte']}\nPublicado em: " . date('d/m/Y H:i', $item['quando']) . "\nTítulo original: {$item['titulo']}\n\n$material\n</material>\n\nHoje é " . date('d/m/Y') . '.');
+            $a = hermes_redigir($c, "Escreva a matéria a partir deste material.\n\n<material>\nFonte: {$item['fonte']}\nPublicado em: " . date('d/m/Y H:i', $item['quando']) . "\nTítulo original: {$item['titulo']}\n\n$material\n</material>\n\nHoje é " . date('d/m/Y') . '.', $l);
             $marcar($item);
             if (!empty($a['pular'])) { hermes_registrar("Pulei “{$item['titulo']}”: " . (is_string($a['motivo'] ?? null) ? $a['motivo'] : 'sem motivo informado')); continue; }
-            $a += ['fonte_nome' => $item['fonte'], 'fonte_url' => $item['link'], 'publicado' => $c['rascunho'] !== '1'];
+            $a['corpo'] = hermes_ligar($a, $l);
+            $a += ['lingua' => $l, 'fonte_nome' => $item['fonte'], 'fonte_url' => $item['link'], 'publicado' => $c['rascunho'] !== '1'];
             if ($c['fotos'] === '1') {
                 try {
                     if ($f = hermes_foto($c, $a)) { $a['imagem'] = $f[0]; $a['credito'] = $f[1]; }
@@ -502,8 +530,9 @@ function hermes_rodada(array $c, int $limite): int
             }
             hermes_publicar($a);
             $criadas++;
-            hermes_registrar(($a['publicado'] ? 'Publicada: ' : 'Rascunho: ') . $a['titulo'], 'ok');
+            hermes_registrar($em . ($a['publicado'] ? 'Publicada: ' : 'Rascunho: ') . $a['titulo'], 'ok');
         } catch (HermesParar $x) {
+            $parou = true;
             hermes_registrar($x->getMessage(), 'erro');
             break;
         } catch (PDOException $x) {
@@ -632,6 +661,19 @@ function hermes_trabalhando(): bool
     return !$livre;
 }
 
+/** Uma matéria por língua da fila, até acabar o tempo desta execução. Sem IA disponível, a fila fica para o próximo horário. */
+function hermes_esvaziar_fila(): void
+{
+    $fim = time() + HERMES_FOLEGO;
+    while (time() < $fim && ($c = hermes_config())['ativo'] === '1' && $c['fila'] !== '') {
+        $fila = explode(',', $c['fila']);
+        $l = array_shift($fila);
+        hermes_guardar(['fila' => implode(',', $fila)]);
+        if (isset(LINGUAS[$l])) hermes_rodada($c, 1, $l, $parou);
+        if (!empty($parou)) hermes_guardar(['fila' => '']);
+    }
+}
+
 /** Faz o que estiver no horário. Chamado pelo cron e, na falta dele, depois de uma visita. */
 function hermes_no_horario(): void
 {
@@ -642,7 +684,13 @@ function hermes_no_horario(): void
         // A hora é marcada antes: se algo falhar, a próxima tentativa é no horário seguinte.
         if ($p['rede']) { hermes_guardar(['rede_ultima' => time()]); hermes_rede($c); }
         if ($p['pedido']) { hermes_guardar(['pedido' => '0']); hermes_rodada($c, 1); }
-        if ($p['rodada']) { hermes_guardar(['ultima' => time()]); hermes_rodada($c, (int)$c['por_rodada']); }
+        if ($p['rodada']) {
+            $novas = hermes_linguas_do_horario($c, hermes_marcado($c, time()));
+            hermes_guardar(['ultima' => time(), 'ia_fora' => '{}', 'fila' => implode(',', $novas)]);
+            hermes_rodada($c, (int)$c['por_rodada'], 'pt', $parou);
+            if ($parou) hermes_guardar(['fila' => '']);
+        }
+        hermes_esvaziar_fila();
     });
 }
 
@@ -710,10 +758,11 @@ function hermes_acao(string $acao): void
         $c = [];
         // Campo vazio mantém a chave salva.
         foreach (HERMES_CHAVES as $k) if (isset($_POST["sem_$k"])) $c[$k] = ''; elseif (texto($k) !== '') $c[$k] = texto($k);
+        $c['ia_fora'] = '{}'; // Chave nova: tenta todos os modelos de novo.
     } else {
         $faixa = fn(string $k, int $min, int $max) => (string)max($min, min($max, (int)texto($k)));
         $local = in_array(hermes_dominio($_SERVER['HTTP_HOST'] ?? ''), ['localhost', '127.0.0.1', ''], true);
-        $c = ['horarios' => implode(', ', hermes_horarios(implode(' ', $lista('horario')))), 'por_rodada' => $faixa('por_rodada', 1, 10), 'idade' => $faixa('idade', 1, 168),
+        $c = ['horarios' => implode(', ', hermes_horarios(implode(' ', $lista('horario')))), 'por_rodada' => $faixa('por_rodada', 1, 10), 'por_dia_linguas' => $faixa('por_dia_linguas', 0, 3), 'idade' => $faixa('idade', 1, 168),
             'palavras' => $faixa('palavras', 200, 1200), 'estilo' => mb_substr(texto('estilo'), 0, 2000), 'site' => $local && config('site') === '' ? '' : site_url()];
         foreach (['rascunho', 'fotos', 'rede'] as $k) $c[$k] = isset($_POST[$k]) ? '1' : '0';
         if ($antes['horarios'] !== $c['horarios']) $c['ultima'] = time();

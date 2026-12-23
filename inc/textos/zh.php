@@ -35,7 +35,7 @@ return [
     'busca_por' => '搜尋「%s」',
     'resultados' => '找到%d篇報導',
     'nada' => '找不到相關報導。',
-    'assistir' => '看<span>短劇</span>',
+    'assistir' => '看短劇',
     'ultimas' => '最新',
     'ver_tudo' => '看全部',
     'continue' => '延伸閱讀',

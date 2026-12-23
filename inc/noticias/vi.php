@@ -48,7 +48,7 @@ TXT,
         'foco' => 'phim Trung Quốc', 'categoria' => 'noticias', 'tag' => 'Phim Trung Quốc',
         'titulo' => 'Phim Trung Quốc 2026: 5 bộ gây bão và nội dung từng phim',
         'resumo' => 'Năm phim Trung Quốc nổi bật nhất năm 2026, từ Trục Ngọc đến The Early Spring: diễn viên, nội dung, thành tích và gợi ý nên xem phim nào trước.',
-        'foto' => ['zhang-linghe', '50% 15%', 'Trương Lăng Hách, nam chính của phim Trung Quốc Trục Ngọc.'],
+        'foto' => ['zhang-linghe', '50% 32%', 'Trương Lăng Hách, nam chính của phim Trung Quốc Trục Ngọc.'],
         'fonte' => ['Gulf News', 'https://gulfnews.com/entertainment/5-chinese-dramas-that-ruled-2026-with-swords-tears-and-red-flags-pursuit-of-jade-to-the-early-spring-1.500780988'],
         'corpo' => <<<'TXT'
 Phim Trung Quốc có một năm 2026 rất mạnh, cả ở thể loại cổ trang lẫn hiện đại. Báo Gulf News đã chọn ra năm bộ nổi bật nhất. Trong đó, có phim đứng đầu Netflix tại Việt Nam chỉ sau vài ngày.

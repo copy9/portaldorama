@@ -35,7 +35,7 @@ return [
     'busca_por' => 'ค้นหา “%s”',
     'resultados' => 'พบ %d ข่าว',
     'nada' => 'ไม่พบข่าว',
-    'assistir' => 'ดู<span>ละครสั้น</span>',
+    'assistir' => 'ดูละครสั้น',
     'ultimas' => 'ล่าสุด',
     'ver_tudo' => 'ดูทั้งหมด',
     'continue' => 'อ่านต่อ',

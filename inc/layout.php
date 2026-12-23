@@ -13,6 +13,7 @@ function foto(array $a): ?array
     // As notícias iniciais das dez línguas trazem [arquivo, posição, legenda] junto do texto.
     if ($n = noticias_iniciais($a['lingua'] ?? 'pt')[$a['slug']]['foto'] ?? null) $f = [...$n, FOTOS_CREDITOS[$n[0]] ?? ''];
     elseif (!$f = $fixas[$a['slug']] ?? null) return null;
+    if (!is_file(RAIZ . "/img/fotos/$f[0].jpg")) return null;
     return ['src' => "img/fotos/$f[0].jpg", 'menor' => "img/fotos/$f[0]-p.jpg", 'pos' => $f[1], 'legenda' => $f[2], 'credito' => $f[3]];
 }
 

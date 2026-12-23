@@ -85,7 +85,7 @@ TXT,
         'foco' => '中国ドラマ', 'categoria' => 'noticias', 'tag' => '中国ドラマ',
         'titulo' => '中国ドラマ 2027年1月の注目作『逐玉』と最新情報',
         'resumo' => '中国ドラマの話題作『逐玉：翡翠の君』が、2027年1月にLaLa TVで日本初放送されます。あらすじとキャスト、BSで見られる作品もあわせて紹介します。',
-        'foto' => ['zhang-linghe', '50% 15%', '中国ドラマ『逐玉：翡翠の君』に主演するジャン・リンホー'],
+        'foto' => ['zhang-linghe', '50% 32%', '中国ドラマ『逐玉：翡翠の君』に主演するジャン・リンホー'],
         'fonte' => ['tinpanblog', 'https://tinpanblog.com/zhuyu-suigyoku-lala-tv-january2027-netflix-difference-guide/'],
         'corpo' => <<<'TXT'
 中国ドラマのファンにとって、2027年1月は楽しみな月になります。大ヒット作『逐玉：翡翠の君』が、CS放送のLaLa TVで日本初放送されるからです。全40話で、詳しい放送日と時間はこれから発表されます。
