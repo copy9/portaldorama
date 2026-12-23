@@ -649,6 +649,8 @@ function hermes_no_horario(): void
 /** Depois de entregar a página ao visitante, sem fazer ele esperar. */
 function hermes_apos_visita(): void
 {
+    // Com o cron rodando, é ele quem escreve: a hospedagem pode encerrar um pedido web no meio da rodada.
+    if (time() - (int)@filemtime(RAIZ . '/data/cron') < 1800) return;
     try {
         if (!array_filter(hermes_pendente(hermes_config(), time()))) return;
         if (session_status() === PHP_SESSION_ACTIVE) session_write_close();

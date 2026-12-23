@@ -1,5 +1,6 @@
 data/*.sqlite*
 data/config.php
 data/hermes.lock
+data/cron
 uploads/*
 !uploads/.htaccess
