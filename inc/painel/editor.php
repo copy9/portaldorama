@@ -17,5 +17,5 @@
 <?php if (!empty($editar['imagem'])): ?><img class="previa" src="<?= e(url('uploads/' . $editar['imagem'])) ?>" alt="Foto atual"><label class="marca-campo"><input type="checkbox" name="sem_imagem"><span>Remover a foto atual</span></label><?php endif ?>
 <label class="campo">Foto (JPG, PNG ou WebP, até 5 MB)<input type="file" name="imagem" accept="image/jpeg,image/png,image/webp"></label>
 <label class="campo">Crédito da foto<input name="credito" maxlength="300" placeholder="Autor, licença" value="<?= $v('credito') ?>"></label>
-<p class="dica">Sem foto, o site usa a capa padrão.</p><input type="hidden" name="cena" value="<?= $v('cena') ?: array_key_first(CENAS) ?>"></section>
+<p class="dica">Sem foto, a capa mostra a etiqueta em destaque.</p><input type="hidden" name="cena" value="<?= $v('cena') ?: array_key_first(CENAS) ?>"></section>
 <section class="cartao"><h2>Fonte</h2><label class="campo">Nome<input name="fonte_nome" value="<?= $v('fonte_nome') ?>"></label><label class="campo">Link<input type="url" name="fonte_url" value="<?= $v('fonte_url') ?>"></label></section></div></form>

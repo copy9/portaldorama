@@ -299,7 +299,6 @@ function hermes_ia(array $c, string $sistema, array $partes): array
 function hermes_regras(array $c): string
 {
     $cats = implode("\n", array_map(fn($k, $v) => "- $k: {$v[1]}", array_keys(CATEGORIAS), CATEGORIAS));
-    $cenas = implode(', ', array_map(fn($k, $v) => "$k ($v)", array_keys(CENAS), CENAS));
     $ja = implode("\n", array_map(fn($a) => '- ' . $a['titulo'], consulta('SELECT titulo FROM artigos ORDER BY data DESC LIMIT 40')));
     $estilo = $c['estilo'] !== '' ? "\n\nOrientações de estilo do editor do site:\n{$c['estilo']}" : '';
     return <<<TXT
@@ -326,8 +325,7 @@ function hermes_regras(array $c): string
 
     Formato:
     - corpo: texto simples, com uma linha em branco entre parágrafos. "## Subtítulo" sozinho na linha, "- item" para listas e **negrito** para nomes de séries. Sem HTML, sem links, sem repetir o título.
-    - tag: nome curto da série, grupo ou artista, até 24 letras.
-    - cena: o objeto 3D que ilustra a capa, um destes: $cenas
+    - tag: só o nome da série, grupo ou artista principal, até 24 letras. Aparece grande na capa quando a matéria não tem foto.
     - fotos: até 3 buscas curtas por foto no Wikimedia Commons, com o nome próprio completo da pessoa, grupo ou lugar central, em inglês.
     - categoria: uma destas:
     $cats
@@ -336,7 +334,7 @@ function hermes_regras(array $c): string
     $ja$estilo
 
     Responda SÓ com um JSON:
-    {"pular": false, "motivo": "", "foco": "", "titulo": "", "resumo": "", "tag": "", "categoria": "", "cena": "", "fotos": [""], "corpo": ""}
+    {"pular": false, "motivo": "", "foco": "", "titulo": "", "resumo": "", "tag": "", "categoria": "", "fotos": [""], "corpo": ""}
     TXT;
 }
 
