@@ -6,14 +6,14 @@
   // Rádio: o <audio> vive fora do conteúdo trocado, então não para ao navegar.
   const audio = new Audio();
   audio.preload = 'none';
-  let est = +guarda('estacao') || 0, ws, bate, tentativa, ligado = false, texto = 'Aperte o play para começar';
+  let est = +guarda('estacao') || 0, ws, bate, tentativa, ligado = false, texto = TXT.play;
   if (!RADIOS[est]) est = 0;
 
   const pintar = () => {
     raiz.classList.toggle('tocando', ligado);
     $$('[data-agora]').forEach(e => e.textContent = texto);
     $$('[data-nome]').forEach(e => e.textContent = RADIOS[est].nome);
-    $$('[data-tocar]').forEach(e => e.setAttribute('aria-label', ligado ? 'Pausar a rádio' : 'Tocar a rádio'));
+    $$('[data-tocar]').forEach(e => e.setAttribute('aria-label', ligado ? TXT.pausar : TXT.tocar));
     $$('[data-estacao]').forEach(e => e.setAttribute('aria-pressed', +e.dataset.estacao === est));
   };
   const dizer = t => { texto = t; pintar(); };
@@ -32,27 +32,27 @@
         const artistas = (m.d.song.artists || []).map(nome).join(', ');
         const musica = m.d.song.titleRomaji || m.d.song.title;
         dizer(artistas ? `${musica}, ${artistas}` : musica);
-        if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: musica, artist: artistas, album: 'Rádio Dorama' });
+        if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: musica, artist: artistas, album: TXT.radio_nome });
       }
     };
     ws.onclose = () => { clearInterval(bate); if (ligado) setTimeout(() => ligado && ouvirNomes(), 5000); };
   };
 
-  const parar = (t = 'Rádio pausada') => {
+  const parar = (t = TXT.pausada) => {
     ligado = false; clearTimeout(tentativa); raiz.classList.remove('carregando');
     audio.pause(); audio.removeAttribute('src'); audio.load(); fechar(); dizer(t);
   };
   const conectar = () => {
     raiz.classList.add('carregando');
     audio.src = RADIOS[est].stream;
-    audio.play().catch(e => { if (e.name === 'NotAllowedError') parar('Toque no play para ouvir'); });
+    audio.play().catch(e => { if (e.name === 'NotAllowedError') parar(TXT.toque); });
   };
   const tocar = () => {
     if (window.PREVIA) return dizer('A rádio toca no site publicado. Esta prévia bloqueia áudio externo.');
-    ligado = true; dizer('Sintonizando...'); conectar(); ouvirNomes();
+    ligado = true; dizer(TXT.sintonizando); conectar(); ouvirNomes();
   };
-  audio.addEventListener('playing', () => { raiz.classList.remove('carregando'); if (texto === 'Sintonizando...' || texto.startsWith('Sinal')) dizer('No ar'); });
-  const caiu = () => { if (!ligado) return; dizer('Sinal fraco, tentando de novo...'); clearTimeout(tentativa); tentativa = setTimeout(() => ligado && conectar(), 4000); };
+  audio.addEventListener('playing', () => { raiz.classList.remove('carregando'); if (texto === TXT.sintonizando || texto === TXT.fraco) dizer(TXT.no_ar); });
+  const caiu = () => { if (!ligado) return; dizer(TXT.fraco); clearTimeout(tentativa); tentativa = setTimeout(() => ligado && conectar(), 4000); };
   audio.addEventListener('error', caiu);
   audio.addEventListener('ended', caiu);
   if ('mediaSession' in navigator) { navigator.mediaSession.setActionHandler('play', tocar); navigator.mediaSession.setActionHandler('pause', () => parar()); }
@@ -62,23 +62,14 @@
   audio.volume = vol.value / 100;
   vol.addEventListener('input', () => { audio.volume = vol.value / 100; guarda('volume', vol.value); });
 
-  // Vitrine: marca o ponto do slide visível e avança sozinha até a pessoa interagir.
-  let passo;
-  const suave = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  const irSlide = (t, i) => { const s = t.children[i]; t.scrollTo({ left: s.offsetLeft - (t.clientWidth - s.offsetWidth) / 2, behavior: suave() }); };
-  const vitrine = () => {
-    clearInterval(passo);
-    const t = document.getElementById('vitrine');
-    if (!t) return;
-    const pontos = [...$$('[data-slide]')];
-    const atual = () => { const m = t.scrollLeft + t.clientWidth / 2; return [...t.children].reduce((a, s, i, l) => Math.abs(s.offsetLeft + s.offsetWidth / 2 - m) < Math.abs(l[a].offsetLeft + l[a].offsetWidth / 2 - m) ? i : a, 0); };
-    const marcar = () => { const i = atual(); pontos.forEach((p, n) => n === i ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')); };
-    t.addEventListener('scroll', marcar, { passive: true });
-    marcar();
-    if (suave() === 'auto') return;
-    passo = setInterval(() => { if (!document.hidden && scrollY < 400) irSlide(t, (atual() + 1) % t.children.length); }, 7000);
-    for (const ev of ['pointerdown', 'pointerenter', 'wheel', 'focusin']) t.addEventListener(ev, () => clearInterval(passo), { once: true, passive: true });
-  };
+  // Botão da rádio no canto: o player só aparece quando alguém abre.
+  const caixa = document.getElementById('radio-caixa'), abre = document.querySelector('[data-abrir-radio]');
+  const abrirRadio = sim => { caixa.hidden = !sim; abre.setAttribute('aria-expanded', sim); abre.setAttribute('aria-label', sim ? TXT.fechar : TXT.abrir); };
+  // Com o rodapé na tela, o botão parado sai da frente.
+  new IntersectionObserver(l => raiz.classList.toggle('no-rodape', l[0].isIntersecting)).observe(document.querySelector('.pe'));
+
+  const faixa = document.getElementById('faixa-busca');
+  const buscar = abrir => { faixa.hidden = !abrir; if (abrir) faixa.querySelector('input').focus(); };
 
   // Navegação sem recarregar a página, para a música continuar.
   const trocar = (doc, topo = true) => {
@@ -92,8 +83,10 @@
     $$('nav a').forEach((a, i) => novos[i]?.hasAttribute('aria-current') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     if (topo) scrollTo(0, 0);
     main.focus({ preventScroll: true });
-    pintar(); vitrine();
+    buscar(false); pintar(); mostrarAtual();
   };
+  // No celular, traz o item atual do menu para a tela.
+  const mostrarAtual = () => { const m = document.querySelector('.menu'), a = m.querySelector('[aria-current]'); m.scrollLeft = a ? a.offsetLeft - m.offsetLeft - (m.clientWidth - a.offsetWidth) / 2 : 0; };
   let pedido = 0;
   const ir = async (url, nova = true) => {
     const n = ++pedido;
@@ -101,22 +94,25 @@
       const r = await fetch(url);
       const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
       if (n !== pedido) return;
-      if (!doc.getElementById('conteudo')) throw 0;
+      // Outra língua troca também o menu, o rodapé e a rádio: precisa da página inteira.
+      if (!doc.getElementById('conteudo') || doc.documentElement.lang !== raiz.lang) throw 0;
       if (nova) history.pushState(null, '', r.url);
+      caminho = location.pathname + location.search;
       trocar(doc);
     } catch { if (n === pedido) location.href = url; }
   };
 
   document.addEventListener('click', ev => {
+    if (ev.target.closest('[data-abrir-radio]')) return abrirRadio(caixa.hidden);
+    if (!caixa.hidden && !ev.target.closest('.player')) abrirRadio(false);
     if (ev.target.closest('[data-tocar]')) return ligado ? parar() : tocar();
     const b = ev.target.closest('[data-estacao]');
     if (b) { est = +b.dataset.estacao; guarda('estacao', est); return tocar(); }
-    const p = ev.target.closest('[data-slide]');
-    if (p) { clearInterval(passo); return irSlide(document.getElementById('vitrine'), +p.dataset.slide); }
-    const r = ev.target.closest('[data-rola]');
-    if (r) { const t = document.getElementById(r.dataset.alvo); return t.scrollBy({ left: r.dataset.rola * t.clientWidth * .7, behavior: suave() }); }
+    if (ev.target.closest('[data-busca]')) { ev.preventDefault(); return buscar(faixa.hidden); }
+    const idiomas = document.querySelector('.idiomas');
+    if (idiomas.open && !ev.target.closest('.idiomas')) idiomas.open = false;
     const a = ev.target.closest('a');
-    if (window.PREVIA || !a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target || a.origin !== location.origin) return;
+    if (window.PREVIA || !a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target || a.origin !== location.origin || a.closest('.idiomas')) return;
     if (a.getAttribute('href').startsWith('#') || /\.\w+$|\/admin/.test(a.pathname)) return;
     ev.preventDefault(); ir(a.href);
   });
@@ -125,6 +121,9 @@
     ev.preventDefault();
     ir(ev.target.action + '?' + new URLSearchParams(new FormData(ev.target)));
   });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !caixa.hidden) { abrirRadio(false); abre.focus(); } });
+  document.addEventListener('keydown', ev => { const i = document.querySelector('.idiomas'); if (ev.key === 'Escape' && i.open) { i.open = false; i.querySelector('summary').focus(); } });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !faixa.hidden) { buscar(false); document.querySelector('[data-busca]').focus(); } });
   let caminho = location.pathname + location.search;
   addEventListener('popstate', () => {
     if (window.PREVIA) return;
@@ -133,5 +132,5 @@
     caminho = c;
   });
   window.PORTAL = { trocar, aplicar };
-  pintar(); vitrine();
+  pintar(); mostrarAtual();
 }
