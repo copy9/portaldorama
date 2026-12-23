@@ -4,6 +4,7 @@ require __DIR__ . '/inc/cenas.php';
 require __DIR__ . '/inc/layout.php';
 require __DIR__ . '/inc/doraimando.php';
 require __DIR__ . '/inc/hermes.php';
+ir_para_oficial();
 if (isset($_GET['hermes'])) { ignore_user_abort(true); http_response_code(204); hermes_no_horario(); exit; }
 register_shutdown_function('hermes_apos_visita');
 

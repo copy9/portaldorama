@@ -712,7 +712,7 @@ function hermes_acao(string $acao): void
         $faixa = fn(string $k, int $min, int $max) => (string)max($min, min($max, (int)texto($k)));
         $local = in_array(hermes_dominio($_SERVER['HTTP_HOST'] ?? ''), ['localhost', '127.0.0.1', ''], true);
         $c = ['horarios' => implode(', ', hermes_horarios(implode(' ', $lista('horario')))), 'por_rodada' => $faixa('por_rodada', 1, 10), 'idade' => $faixa('idade', 1, 168),
-            'palavras' => $faixa('palavras', 200, 1200), 'estilo' => mb_substr(texto('estilo'), 0, 2000), 'site' => $local ? '' : site_url()];
+            'palavras' => $faixa('palavras', 200, 1200), 'estilo' => mb_substr(texto('estilo'), 0, 2000), 'site' => $local && config('site') === '' ? '' : site_url()];
         foreach (['rascunho', 'fotos', 'rede'] as $k) $c[$k] = isset($_POST[$k]) ? '1' : '0';
         if ($antes['horarios'] !== $c['horarios']) $c['ultima'] = time();
         if ($c['rede'] === '1' && $antes['rede'] !== '1') $c['rede_ultima'] = 0;

@@ -2,6 +2,7 @@
 require __DIR__ . '/inc/base.php';
 require __DIR__ . '/inc/cenas.php';
 require __DIR__ . '/inc/hermes.php';
+ir_para_oficial();
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => ($_SERVER['HTTPS'] ?? '') === 'on']);
 session_name('portal');
 session_start();

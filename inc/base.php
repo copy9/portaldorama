@@ -12,14 +12,34 @@ const CATEGORIAS = [
 define('RAIZ', dirname(__DIR__));
 define('BASE', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/'));
 
+/** O que muda em cada servidor (data/config.php): 'senha' é o hash do painel e 'site' o endereço oficial, como https://portal.exemplo.com. */
+function config(string $k): string
+{
+    static $c;
+    $c ??= is_file(RAIZ . '/data/config.php') ? require RAIZ . '/data/config.php' : [];
+    return (string)($c[$k] ?? '');
+}
+
 function e(?string $s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function url(string $caminho = ''): string { return BASE . '/' . ltrim($caminho, '/'); }
 function ativo(string $arq): string { return url($arq) . '?v=' . filemtime(RAIZ . '/' . $arq); }
 
 function site_url(string $caminho = ''): string
 {
+    // Com o endereço oficial definido, os links completos não dependem de como a página foi aberta.
+    if ($site = rtrim(config('site'), '/')) return $site . '/' . ltrim($caminho, '/');
     $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
     return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url($caminho);
+}
+
+/** Quem chega por outro endereço (domínio antigo, www ou http) vai para a mesma página no oficial. */
+function ir_para_oficial(): void
+{
+    if (!$site = rtrim(config('site'), '/')) return;
+    $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    if (strcasecmp(($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? ''), $site) === 0 && BASE === '') return;
+    header('Location: ' . $site . '/' . ltrim(substr($_SERVER['REQUEST_URI'] ?? '/', strlen(BASE)), '/'), true, in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) ? 301 : 308);
+    exit;
 }
 
 function db(): PDO

@@ -13,11 +13,21 @@ Site em http://localhost:8080. Para abrir o painel, clique 5 vezes seguidas na l
 
 ## Colocar no ar
 
-1. Envie os arquivos para `public_html`.
-2. Rode `php ferramentas/criar-senha.php` no servidor (SSH).
+1. Envie os arquivos para a pasta do site.
+2. Rode `php ferramentas/criar-senha.php` no servidor (SSH) ou envie um `data/config.php` pronto.
 3. As pastas `data` e `uploads` precisam de permissão de escrita.
 
-O banco é criado no primeiro acesso, com as matérias de `inc/sementes.php`. Nas próximas atualizações, não apague `data/` nem `uploads/`: é onde ficam as matérias e fotos.
+O banco é criado no primeiro acesso, com as matérias de `inc/sementes.php`. Nas próximas atualizações, não apague `data/` nem `uploads/`: é onde ficam as matérias e fotos. Na Hostinger, envie só os arquivos alterados: publicar um pacote inteiro apaga essas duas pastas.
+
+## Endereço do site
+
+Hoje: https://portal.doraimando.com. O endereço oficial fica em `data/config.php`, só no servidor:
+
+```php
+<?php return ['senha' => '...', 'site' => 'https://portal.doraimando.com'];
+```
+
+Os links, o sitemap e o canonical usam esse endereço, e quem abre por outro é levado (301) para a mesma página nele. Para mudar de domínio, aponte o novo para a mesma pasta, ative o HTTPS e troque `site`: os endereços antigos passam a redirecionar sozinhos. Depois, salve a tela do Hermes. Sem `site`, como no computador, vale o endereço aberto.
 
 ## Hermes (postagem automática)
 
