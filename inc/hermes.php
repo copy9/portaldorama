@@ -13,8 +13,8 @@ const HERMES_RESERVAS = [
 ];
 /** Segundos entre chamadas à IA, para caber no limite por minuto do plano grátis. */
 const HERMES_PAUSA = 7;
-/** Segundos em que um modelo esgotado ou sem resposta fica de fora. Cada rodada marcada tenta todos de novo. */
-const HERMES_DESCANSO = 10800;
+/** Segundos em que um modelo fica de fora: [cota esgotada ou recusado, serviço cheio ou sem resposta]. Cada rodada marcada tenta todos de novo. */
+const HERMES_DESCANSO = [10800, 900];
 /** Nenhuma matéria sai com menos caracteres que isto. */
 const HERMES_MINIMO = 600;
 const HERMES_CHAVES = ['chave', 'groq', 'openrouter', 'pexels'];
@@ -290,8 +290,8 @@ function hermes_ia(array $c, string $sistema, array $partes): array
         }
         if ($cod !== 200) {
             $fora["$quem:$m"] = 1;
-            // Cota esgotada ou serviço sem resposta: as próximas da fila nem tentam por algumas horas.
-            if (!in_array($cod, [400, 413, 422], true)) hermes_guardar(['ia_fora' => json_encode($paradas = ["$quem:$m" => time() + HERMES_DESCANSO] + $paradas)]);
+            // As próximas da fila nem tentam por um tempo.
+            if (!in_array($cod, [400, 413, 422], true)) hermes_guardar(['ia_fora' => json_encode($paradas = ["$quem:$m" => time() + HERMES_DESCANSO[(int)($cod === 0 || $cod >= 500)]] + $paradas)]);
             hermes_registrar("IA $m indisponível: " . ($cod === 429 ? 'cota grátis esgotada' : mb_substr($msg, 0, 160)) . '.');
             continue;
         }
@@ -527,6 +527,7 @@ function hermes_foto(array $c, array $a): ?array
 function hermes_fotos_que_faltam(array $c): int
 {
     $n = 0;
+    hermes_guardar(['ia_fora' => '{}']);
     foreach (consulta("SELECT * FROM artigos WHERE origem='hermes' AND publicado=1 AND imagem IS NULL ORDER BY data DESC LIMIT 20") as $a) {
         try {
             $r = hermes_ia($c, <<<'TXT'
