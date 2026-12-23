@@ -70,7 +70,7 @@ O portal leva visitantes para a doraimando.com: botão no topo, faixa de séries
 ## Onde mexer
 
 - Matérias e agenda: painel
-- Teste do Hermes no servidor: `php ferramentas/testar-hermes.php` confere as chaves (sem mostrá-las) e as buscas; com `vi`, `ja` etc. escreve uma matéria na língua. Com `th assunto`, só mostra quais notícias seriam aceitas, sem publicar.
+- Teste do Hermes no servidor: `php ferramentas/testar-hermes.php` confere as chaves (sem mostrá-las) e as buscas; com `vi`, `ja` etc. escreve uma matéria na língua. Com `th assunto`, só mostra quais notícias seriam aceitas, sem publicar. Com `fotos`, procura foto livre para as matérias do Hermes que estão sem.
 - Hermes: `inc/hermes.php` (motor), `inc/hermes-seo.php` (checagem de SEO), `inc/hermes-linguas.php` (outras línguas) e `inc/painel/hermes.php` (tela)
 - Estações da rádio: `inc/radios.php`
 - Fotos e créditos das matérias iniciais: `img/fotos/` e `inc/fotos.php`. Sem foto, o site monta uma capa só com a etiqueta da matéria
