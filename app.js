@@ -62,23 +62,8 @@
   audio.volume = vol.value / 100;
   vol.addEventListener('input', () => { audio.volume = vol.value / 100; guarda('volume', vol.value); });
 
-  // Vitrine: marca o ponto do slide visível e avança sozinha até a pessoa interagir.
-  let passo;
-  const suave = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  const irSlide = (t, i) => { const s = t.children[i]; t.scrollTo({ left: s.offsetLeft - (t.clientWidth - s.offsetWidth) / 2, behavior: suave() }); };
-  const vitrine = () => {
-    clearInterval(passo);
-    const t = document.getElementById('vitrine');
-    if (!t) return;
-    const pontos = [...$$('[data-slide]')];
-    const atual = () => { const m = t.scrollLeft + t.clientWidth / 2; return [...t.children].reduce((a, s, i, l) => Math.abs(s.offsetLeft + s.offsetWidth / 2 - m) < Math.abs(l[a].offsetLeft + l[a].offsetWidth / 2 - m) ? i : a, 0); };
-    const marcar = () => { const i = atual(); pontos.forEach((p, n) => n === i ? p.setAttribute('aria-current', 'true') : p.removeAttribute('aria-current')); };
-    t.addEventListener('scroll', marcar, { passive: true });
-    marcar();
-    if (suave() === 'auto') return;
-    passo = setInterval(() => { if (!document.hidden && scrollY < 400) irSlide(t, (atual() + 1) % t.children.length); }, 7000);
-    for (const ev of ['pointerdown', 'pointerenter', 'wheel', 'focusin']) t.addEventListener(ev, () => clearInterval(passo), { once: true, passive: true });
-  };
+  const faixa = document.getElementById('faixa-busca');
+  const buscar = abrir => { faixa.hidden = !abrir; if (abrir) faixa.querySelector('input').focus(); };
 
   // Navegação sem recarregar a página, para a música continuar.
   const trocar = (doc, topo = true) => {
@@ -92,8 +77,10 @@
     $$('nav a').forEach((a, i) => novos[i]?.hasAttribute('aria-current') ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     if (topo) scrollTo(0, 0);
     main.focus({ preventScroll: true });
-    pintar(); vitrine();
+    buscar(false); pintar(); mostrarAtual();
   };
+  // No celular, traz o item atual do menu para a tela.
+  const mostrarAtual = () => { const m = document.querySelector('.menu'), a = m.querySelector('[aria-current]'); m.scrollLeft = a ? a.offsetLeft - m.offsetLeft - (m.clientWidth - a.offsetWidth) / 2 : 0; };
   let pedido = 0;
   const ir = async (url, nova = true) => {
     const n = ++pedido;
@@ -111,10 +98,7 @@
     if (ev.target.closest('[data-tocar]')) return ligado ? parar() : tocar();
     const b = ev.target.closest('[data-estacao]');
     if (b) { est = +b.dataset.estacao; guarda('estacao', est); return tocar(); }
-    const p = ev.target.closest('[data-slide]');
-    if (p) { clearInterval(passo); return irSlide(document.getElementById('vitrine'), +p.dataset.slide); }
-    const r = ev.target.closest('[data-rola]');
-    if (r) { const t = document.getElementById(r.dataset.alvo); return t.scrollBy({ left: r.dataset.rola * t.clientWidth * .7, behavior: suave() }); }
+    if (ev.target.closest('[data-busca]')) { ev.preventDefault(); return buscar(faixa.hidden); }
     const a = ev.target.closest('a');
     if (window.PREVIA || !a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target || a.origin !== location.origin) return;
     if (a.getAttribute('href').startsWith('#') || /\.\w+$|\/admin/.test(a.pathname)) return;
@@ -125,6 +109,7 @@
     ev.preventDefault();
     ir(ev.target.action + '?' + new URLSearchParams(new FormData(ev.target)));
   });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !faixa.hidden) { buscar(false); document.querySelector('[data-busca]').focus(); } });
   let caminho = location.pathname + location.search;
   addEventListener('popstate', () => {
     if (window.PREVIA) return;
@@ -133,5 +118,5 @@
     caminho = c;
   });
   window.PORTAL = { trocar, aplicar };
-  pintar(); vitrine();
+  pintar(); mostrarAtual();
 }

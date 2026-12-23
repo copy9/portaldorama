@@ -1,77 +1,83 @@
 <?php
-const ICONES = [
-    'inicio' => 'M4 11.5 12 4l8 7.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.500A1.500 1.500 0 0 1 4 19z',
-    'noticias' => 'M5 5h11v14H6.500A1.500 1.500 0 0 1 5 17.500zM16 9h3v8.500a1.500 1.500 0 0 1-3 0M8 9h5M8 12.500h5M8 16h3',
-    'resumos' => 'M5 6.500A1.500 1.500 0 0 1 6.500 5h11A1.500 1.500 0 0 1 19 6.500v11a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 17.500zM10.500 9.200v5.600l4.500-2.800z',
-    'kpop' => 'M12 19.500S4.500 15 4.500 9.700A4 4 0 0 1 12 7.700a4 4 0 0 1 7.500 2c0 5.300-7.500 9.800-7.500 9.800z',
-    'radio' => 'M5 14v-2a7 7 0 0 1 14 0v2M5 14.500A1.500 1.500 0 0 1 8 14.500v3a1.500 1.500 0 0 1-3 0zM16 14.500a1.500 1.500 0 0 1 3 0v3a1.500 1.500 0 0 1-3 0z',
-    'busca' => 'M10.500 5a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM14.800 14.800 19 19',
-    'seta' => 'M5 12h14M13 6l6 6-6 6',
-];
-function icone(string $n): string { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' . ICONES[$n] . '"/></svg>'; }
+const LUPA = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15.200 15.200 5 5"/></svg>';
 function link_artigo(array $a): string { return url('materia/' . $a['slug']); }
-function cor(array $a): string { return 'c-' . (isset(CENAS[$a['cena']]) ? $a['cena'] : 'palco'); }
 function etiqueta(array $a): string { return $a['tag'] !== '' ? $a['tag'] : (CATEGORIAS[$a['categoria']][0] ?? ''); }
 
-/** Foto enviada pelo painel ou objeto em 3D. */
-function capa(array $a): string
+/** Foto da matéria: a enviada pelo painel ou, nas matérias iniciais, a de inc/fotos.php. */
+function foto(array $a): ?array
 {
-    return $a['imagem']
-        ? '<img class="foto" src="' . e(url('uploads/' . $a['imagem'])) . '" alt="" loading="lazy">'
-        : '<i class="obj o-' . substr(cor($a), 2) . '"></i>';
+    static $fixas;
+    $fixas ??= require RAIZ . '/inc/fotos.php';
+    if ($a['imagem']) return ['src' => 'uploads/' . $a['imagem'], 'menor' => '', 'pos' => '50% 22%', 'legenda' => '', 'credito' => $a['credito'] ?? ''];
+    if (!$f = $fixas[$a['slug']] ?? null) return null;
+    return ['src' => "img/fotos/$f[0].jpg", 'menor' => "img/fotos/$f[0]-p.jpg", 'pos' => $f[1], 'legenda' => $f[2], 'credito' => $f[3]];
 }
 
-function cartao(array $a, string $classe = ''): string
+/** Capa do cartão. Sem foto, vira uma capa tipográfica com a etiqueta. */
+function capa(array $a, string $tamanho = '(max-width:760px) 40vw, 300px', bool $ja = false): string
 {
-    return "<article class='cartao $classe " . cor($a) . ($a['imagem'] ? ' comfoto' : '') . "'><a href='" . e(link_artigo($a)) . "'>" . capa($a)
-        . "<div class='legenda'><span class='pilula'>" . e(etiqueta($a)) . '</span><h3>' . e($a['titulo']) . "</h3><p>" . e($a['resumo']) . '</p></div></a></article>';
+    if (!$f = foto($a)) return "<div class='f tipo t" . crc32($a['slug']) % 3 . "' aria-hidden='true'><span>" . e(etiqueta($a)) . '</span></div>';
+    $set = $f['menor'] ? " srcset='" . e(url($f['menor'])) . ' 640w, ' . e(url($f['src'])) . " 1280w' sizes='" . e($tamanho) . "'" : '';
+    return "<div class='f'><img src='" . e(url($f['src'])) . "'$set alt='' style='object-position:$f[pos]'" . ($ja ? " fetchpriority='high'" : " loading='lazy'") . '></div>';
 }
 
-function trilho(string $id, string $itens, string $classe = ''): string { return "<div class='trilho $classe' id='$id'>$itens</div>"; }
-function setas(string $id): string
+function cartao(array $a, string $classe = '', string $tamanho = '(max-width:760px) 40vw, 300px'): string
 {
-    return "<div class='setas'><button type='button' data-rola='-1' data-alvo='$id' aria-label='Anterior'>" . icone('seta') . "</button><button type='button' data-rola='1' data-alvo='$id' aria-label='Próximo'>" . icone('seta') . '</button></div>';
+    return "<article class='cartao $classe'><a href='" . e(link_artigo($a)) . "'>" . capa($a, $tamanho)
+        . "<div><p class='k'>" . e(etiqueta($a)) . '</p><h3>' . e($a['titulo']) . '</h3><p class="res">' . e($a['resumo']) . '</p></div></a></article>';
 }
 
-function ingressos(array $itens): string
+/** Grade que se ajusta à quantidade, para não sobrar buraco. */
+function grade(array $l, int $max = 4, string $classe = ''): string
 {
-    $cores = ['rosa', 'limao', 'ceu', 'lilas', 'pessego'];
+    $n = max(1, min($max, count($l)));
+    $tam = $n > 2 ? '(max-width:760px) 80vw, 400px' : '(max-width:760px) 90vw, 700px';
+    return "<div class='grade n$n $classe'>" . implode('', array_map(fn($a) => cartao($a, '', $tam), $l)) . '</div>';
+}
+
+function secao(string $titulo, string $conteudo, string $link = '', string $rotulo = 'Ver tudo'): string
+{
+    return "<section class='secao'><div class='cab'><h2>$titulo</h2>" . ($link ? "<a href='" . url($link) . "'>$rotulo</a>" : '') . "</div>$conteudo</section>";
+}
+
+function lista_agenda(array $itens, bool $conta = false): string
+{
     $h = '';
-    foreach ($itens as $n => $i) {
+    foreach ($itens as $i) {
         $dias = (int)round((strtotime($i['data']) - strtotime(date('Y-m-d'))) / 86400);
         $quando = $dias === 0 ? 'É hoje' : ($dias === 1 ? 'É amanhã' : "Faltam $dias dias");
-        $h .= "<li class='ingresso " . $cores[$n % 5] . "'><p class='conta'>$quando</p><time datetime='" . e($i['data']) . "'><b>" . date('d', strtotime($i['data'])) . '</b><span>' . explode(' ', data_br($i['data']))[1] . '<br>' . data_br($i['data'], true) . '</span></time><h3>' . e($i['titulo']) . '</h3><p>' . e($i['detalhe']) . "</p><span class='pilula'>" . e($i['onde']) . '</span></li>';
+        $h .= "<li><time datetime='" . e($i['data']) . "'>" . implode(' ', array_slice(explode(' ', data_br($i['data'])), 0, 2)) . '<small>' . data_br($i['data'], true) . '</small></time><div><h3>' . e($i['titulo']) . '</h3><p>' . e($i['detalhe'])
+            . '</p></div><span>' . e($i['onde']) . ($conta ? "<small>$quando</small>" : '') . '</span></li>';
     }
-    return $h;
-}
-
-function ondas(int $n = 28): string
-{
-    $h = '';
-    for ($i = 0; $i < $n; $i++) $h .= '<i style="--d:-' . (($i * 37) % 100) / 100 . 's;--h:' . (35 + ($i * 53) % 65) . '%"></i>';
-    return "<div class='ondas' aria-hidden='true'>$h</div>";
+    return "<ul class='agenda'>$h</ul>";
 }
 
 function bloco_radio(string $h = 'h2'): string
 {
     $op = '';
     foreach (require RAIZ . '/inc/radios.php' as $i => $r) $op .= "<button type='button' data-estacao='$i'>" . e($r['nome']) . '</button>';
-    return "<section class='secao'><div class='estudio'><div class='fala'><p class='aovivo'>Ao vivo, 24 horas</p><$h>Rádio Dorama</$h><p>Dê o play e continue navegando. A música não para quando você muda de página.</p>"
-        . "<div class='mesa'><button type='button' class='tocar grande' data-tocar aria-label='Tocar a rádio'></button><div><p class='rotulo'>Tocando agora</p><p class='agora' data-agora>Aperte o play para começar</p></div></div>" . ondas()
-        . "<div class='estacoes' role='group' aria-label='Estações'>$op</div><p class='credito'>Transmissão de <a href='https://listen.moe' rel='noopener'>LISTEN.moe</a></p></div><i class='obj o-boombox'></i></div></section>";
+    return "<section class='estudio'><div><$h>Rádio Dorama</$h><p>K-pop ao vivo, 24 horas. A música continua enquanto você lê as matérias.</p><div class='estacoes' role='group' aria-label='Estações'>$op</div></div>"
+        . "<div class='mesa'><button type='button' class='tocar' data-tocar aria-label='Tocar a rádio'></button><div><p>Tocando agora</p><b data-agora>Aperte o play para começar</b></div></div>"
+        . "<p class='credito'>Transmissão de <a href='https://listen.moe' rel='noopener'>LISTEN.moe</a></p></section>";
+}
+
+function form_busca(string $q = '', string $id = 'q'): string
+{
+    return '<form class="busca" action="' . url('busca') . '" role="search"><input id="' . $id . '" type="search" name="q" placeholder="Série, ator ou grupo" aria-label="Buscar série, ator ou grupo" value="' . e($q) . '"><button>Buscar</button></form>';
 }
 
 function pagina(string $titulo, string $descricao, string $conteudo, array $op = []): void
 {
     $cheio = $titulo === 'Portal Dorama' ? 'Portal Dorama: notícias, resumos e rádio K-pop' : "$titulo | Portal Dorama";
     $atual = $op['atual'] ?? '';
-    $item = fn(string $s, string $n, string $ic = '') => '<a href="' . url($s === 'inicio' ? '' : $s) . '"' . ($atual === $s ? ' aria-current="page"' : '') . '>' . ($ic ? icone($ic) : '') . $n . '</a>';
+    $item = fn(string $s, string $n) => '<a href="' . url($s) . '"' . ($atual === $s ? ' aria-current="page"' : '') . '>' . $n . '</a>';
     $menu = '';
     foreach (CATEGORIAS as $s => $c) $menu .= $item($s, $c[0]);
-    $menu .= $item('agenda', 'Agenda') . $item('radio', 'Rádio');
-    $simbolo = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44C9 34 3 26 3 16.500A11.500 11.500 0 0 1 24 10a11.500 11.500 0 0 1 21 6.500C45 26 39 34 24 44z" fill="#ff4f93"/><path d="M19.500 16.200v13.600a1.600 1.600 0 0 0 2.400 1.400l11.200-6.800a1.600 1.600 0 0 0 0-2.800l-11.200-6.800a1.600 1.600 0 0 0-2.400 1.400z" fill="#fff"/></svg>';
-    $marca = '<a class="marca" href="' . url() . '" aria-label="Portal Dorama, início">' . $simbolo . '<span>portal<br>dorama</span></a>';
+    $menu .= $item('agenda', 'Agenda');
+    $simbolo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="9" fill="#d3122f"/><path fill="#fff" fill-rule="evenodd" d="M13 10h10.500C32 10 37 15.500 37 24s-5 14-13.500 14H13zm7 6.200v15.600h3c4.500 0 6.800-2.700 6.800-7.800s-2.300-7.800-6.800-7.800z"/></svg>';
     $canon = site_url($op['caminho'] ?? '');
+    $foto = isset($op['artigo']) ? foto($op['artigo']) : null;
+    $ld = isset($op['artigo']) ? ['@context' => 'https://schema.org', '@type' => 'NewsArticle', 'headline' => $titulo, 'description' => $descricao, 'datePublished' => date('c', strtotime($op['artigo']['data'])), 'mainEntityOfPage' => $canon, 'publisher' => ['@type' => 'Organization', 'name' => 'Portal Dorama']] + ($foto ? ['image' => site_url($foto['src'])] : []) : null;
     ?><!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -79,40 +85,42 @@ function pagina(string $titulo, string $descricao, string $conteudo, array $op =
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($cheio) ?></title>
 <meta name="description" content="<?= e($descricao) ?>">
-<meta name="theme-color" content="#150a1f">
+<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="<?= e($canon) ?>">
 <meta property="og:site_name" content="Portal Dorama">
 <meta property="og:title" content="<?= e($titulo) ?>">
 <meta property="og:description" content="<?= e($descricao) ?>">
-<meta property="og:type" content="<?= isset($op['artigo']) ? 'article' : 'website' ?>">
+<meta property="og:type" content="<?= $ld ? 'article' : 'website' ?>">
 <meta property="og:url" content="<?= e($canon) ?>">
-<?php if (!empty($op['artigo']['imagem'])): ?><meta property="og:image" content="<?= e(site_url('uploads/' . $op['artigo']['imagem'])) ?>">
-<?php endif; if (isset($op['artigo'])): ?><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'NewsArticle', 'headline' => $titulo, 'description' => $descricao, 'datePublished' => date('c', strtotime($op['artigo']['data'])), 'mainEntityOfPage' => $canon, 'publisher' => ['@type' => 'Organization', 'name' => 'Portal Dorama']], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
-<?php endif; ?><link rel="icon" href="data:image/svg+xml,<?= rawurlencode(str_replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ', $simbolo)) ?>">
+<?php if ($foto): ?><meta property="og:image" content="<?= e(site_url($foto['src'])) ?>">
+<?php endif; if ($ld): ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
+<?php endif; ?><link rel="icon" href="data:image/svg+xml,<?= rawurlencode($simbolo) ?>">
 <link rel="alternate" type="application/rss+xml" title="Portal Dorama" href="<?= url('rss.xml') ?>">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Unbounded:wght@600;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap">
 <link rel="stylesheet" href="<?= ativo('estilo.css') ?>">
 </head>
 <body>
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
 <header class="topo">
-<?= $marca ?>
-<nav class="menu" aria-label="Principal"><?= $menu ?></nav>
-<form class="busca" action="<?= url('busca') ?>" role="search"><?= icone('busca') ?><input id="q" type="search" name="q" placeholder="Buscar" aria-label="Buscar série ou artista" value="<?= e($op['q'] ?? '') ?>"></form>
+<div class="d">
+<a class="marca" href="<?= url() ?>" aria-label="Portal Dorama, início">Portal <b>Dorama</b></a>
+<nav class="menu" aria-label="Principal"><?= $menu . $item('radio', 'Rádio') ?></nav>
+<a class="lupa" href="<?= url('busca') ?>" data-busca aria-label="Buscar"><?= LUPA ?></a>
+</div>
+<div class="faixa" id="faixa-busca" hidden><?= form_busca() ?></div>
 </header>
-<main id="conteudo" tabindex="-1"><?= $conteudo ?></main>
-<footer class="pe">
-<span data-admin-logo style="width:30px;opacity:.6"><?= $simbolo ?></span>
-<nav aria-label="Rodapé"><?= $menu ?></nav>
-<p>Cada matéria traz o link da fonte. As capas em 3D são do portal.</p>
-</footer>
-<aside class="player" aria-label="Rádio">
-<i class="disco"></i>
-<div class="info"><b data-nome>Rádio Dorama</b><span data-agora aria-live="polite">Aperte o play para começar</span></div>
-<label class="volume" title="Volume"><span class="so">Volume</span><input id="volume" type="range" min="0" max="100" value="80"></label>
+<main id="conteudo" class="d" tabindex="-1"><?= $conteudo ?></main>
+<footer class="pe"><div class="d">
+<span class="marca" data-admin-logo>Portal Dorama</span>
+<nav aria-label="Rodapé"><?= $menu . $item('radio', 'Rádio') ?></nav>
+<p>Cada matéria traz o link da fonte e o crédito da foto.</p>
+</div></footer>
+<aside class="player" aria-label="Rádio"><div class="d">
 <button type="button" class="tocar" data-tocar aria-label="Tocar a rádio"></button>
-</aside>
-<nav class="abas" aria-label="Atalhos"><?= $item('inicio', 'Início', 'inicio') . $item('noticias', 'Notícias', 'noticias') . $item('resumos', 'Resumos', 'resumos') . $item('kpop', 'K-pop', 'kpop') . $item('radio', 'Rádio', 'radio') ?></nav>
+<div class="info"><b data-nome>Rádio Dorama</b><span data-agora aria-live="polite">Aperte o play para começar</span></div>
+<label class="volume">Volume<input id="volume" type="range" min="0" max="100" value="80"></label>
+</div></aside>
 <script>window.RADIOS=<?= json_encode(require RAIZ . '/inc/radios.php', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <script src="<?= ativo('app.js') ?>"></script>
 <script src="<?= ativo('entrar.js') ?>" defer></script>

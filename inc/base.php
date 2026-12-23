@@ -61,6 +61,12 @@ function data_br(string $iso, bool $semana = false): string
     return $semana ? $d[(int)date('w', $t)] : $txt . ' ' . date('Y', $t);
 }
 
+/** Hora para as matérias de hoje e data curta para as outras. */
+function quando(string $iso): string
+{
+    return substr($iso, 0, 10) === date('Y-m-d') ? date('H\\hi', strtotime($iso)) : implode(' ', array_slice(explode(' ', data_br($iso)), 0, 2));
+}
+
 function criar_slug(string $s): string
 {
     $s = strtr(mb_strtolower($s), ['á'=>'a','à'=>'a','â'=>'a','ã'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o','õ'=>'o','ú'=>'u','ü'=>'u','ç'=>'c']);

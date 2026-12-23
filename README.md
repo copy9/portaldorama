@@ -40,8 +40,7 @@ Precisa das extensões curl, dom, mbstring, simplexml e sodium do PHP.
 - Matérias e agenda: painel
 - Hermes: `inc/hermes.php` (motor), `inc/hermes-seo.php` (checagem de SEO) e `inc/painel/hermes.php` (tela)
 - Estações da rádio: `inc/radios.php`
-- Capas em 3D: imagens em `img/`, lista em `inc/cenas.php` e cores de fundo em `estilo.css` (`.c-nome`)
-- Modelos 3D das capas: `ferramentas/capas/gerar.py` (Blender, opcional)
+- Fotos e créditos das matérias iniciais: `img/fotos/` e `inc/fotos.php`. Sem foto, o site monta uma capa só com a etiqueta da matéria
 - Cores e layout do site: `estilo.css`
 - Painel: telas em `inc/painel/`, aparência em `painel.css`, janela de login em `entrar.js`
 
