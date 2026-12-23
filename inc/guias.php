@@ -437,6 +437,185 @@ T,
     'dora' => ['Romance jovem para ver entre um clipe e outro', ['jogue-me-duas-vezes', 'um-beijo-de-natal-do-meu-rival-dublado', 'acelerando-meu-coracao-dublado', 'casei-com-o-rei-vampiro-depois-que-me-trairam'], ['catalogo', 'Ver o catálogo']],
     'mais' => ['dicionario-do-kpop', 'grupos-de-kpop-mais-ouvidos', 'doramas-comedia-romantica'], 'termos' => ['idol', 'estreia como atriz', 'estreia como ator', 'jisoo', 'cha eun', 'newjeans'],
 ],
+'doramas-de-acao' => [
+    'grupo' => 'listas', 'menu' => 'Doramas de ação', 'titulo' => 'Doramas de ação: 12 séries de luta, tiro e perseguição', 'busca' => 'Doramas de ação: 12 séries de luta para maratonar',
+    'desc' => 'Doramas de ação e luta para maratonar: boxe em Cães de Caça, agentes secretos, máfia e superpoderes, com ano e número de episódios.',
+    'corpo' => <<<'T'
+Dorama não é só romance. Nos de ação, a coreografia das lutas é o prato principal, e muitos têm menos de 12 episódios. Escolha pelo tipo de briga.
+
+## Luta corpo a corpo
+
+- **Cães de Caça** (Bloodhounds, 2023 e 2026, 8 e 7 episódios): dois boxeadores jovens contra agiotas.
+- **My Name** (2021, 8 episódios): ela entra na polícia, a mando de um chefão, para achar quem matou o pai.
+- **Sem Piedade** (Mercy for None, 2025, 7 episódios): um ex-gângster volta ao submundo depois da morte do irmão.
+- **Classe dos Heróis Fracos** (2022, duas temporadas de 8 episódios): briga de colégio, com o aluno mais inteligente da sala.
+
+## Tiro e perseguição
+
+- **Gatilho** (Trigger, 2025, 10 episódios): armas ilegais se espalham por um país onde quase ninguém pode ter uma.
+- **Uma Loja para Assassinos** (A Shop for Killers, 2024, 8 episódios na primeira temporada): ela herda do tio uma loja nada comum.
+- **Vagabond** (2019, 16 episódios): um dublê investiga a queda do avião em que estava o sobrinho.
+- **Iris** (2009, 20 episódios): agentes secretos, um dos clássicos do gênero.
+
+## Ação com romance
+
+- **Healer** (2014, 20 episódios): um mensageiro noturno que ninguém vê e a repórter que quer descobrir quem ele é.
+- **Vincenzo** (2021, 20 episódios): um advogado da máfia italiana volta para Seul. Também é um dos melhores [doramas de vingança](/guias/doramas-de-vinganca).
+
+## Ação com superpoderes
+
+- **Em Movimento** (Moving, 2023, 20 episódios): pais e filhos escondem o que conseguem fazer.
+- **The WONDERfools** (2026, 8 episódios): três desajustados ganham poderes com defeito em 1999.
+
+## Por qual começar?
+
+**My Name** se você quer algo curto e intenso. **Healer** se prefere um casal no meio da confusão. **Cães de Caça** se gosta de boxe e amizade.
+T,
+    'dora' => ['Perigo e chefões em episódios curtos', ['o-taxista-de-ferro-dublado', 'o-soldado-ao-lado-da-ceo-dublado', 'nas-maos-do-mafioso', 'saia-da-minha-propriedade'], ['genero/mafia', 'Ver séries de máfia']],
+    'mais' => ['doramas-de-vinganca', 'doramas-de-terror', 'novelinhas-de-mafia'], 'termos' => ['de ação', 'mission: cross', 'agente secreto', 'agentes', 'cães de caça', 'espiã', 'espiões'],
+],
+'doramas-parecidos-com-beleza-verdadeira' => [
+    'grupo' => 'listas', 'menu' => 'Tipo Beleza Verdadeira', 'titulo' => 'Doramas parecidos com Beleza Verdadeira: 8 para ver depois', 'busca' => 'Doramas parecidos com Beleza Verdadeira: 8 séries',
+    'desc' => 'Terminou Beleza Verdadeira? Veja 8 doramas parecidos, com transformação, triângulo amoroso, romance de colégio e muita autoestima.',
+    'corpo' => <<<'T'
+**Beleza Verdadeira** (True Beauty, 2020, 16 episódios) mistura maquiagem, segredo, bullying e um triângulo que divide a internet até hoje. Escolha o próximo pelo que você mais gostou.
+
+## Se o que pegou foi a transformação
+
+- **Minha Identidade É Beleza Gangnam** (2018, 16 episódios): ela faz plástica para fugir do bullying e reencontra um colega do colégio na faculdade. Também tem Cha Eun-woo.
+- **She Was Pretty** (2015, 16 episódios): a menina popular e o garoto tímido trocam de lugar quando crescem.
+- **Beleza Interior** (The Beauty Inside, 2018, 16 episódios): uma atriz troca de rosto uma semana por mês.
+
+## Se foi o romance de colégio
+
+- **Extraordinária Você** (2019, 32 episódios de meia hora): a aluna descobre que é figurante de um quadrinho.
+- **Spirit Fingers** (2025, 12 episódios): uma garota insegura entra em um clube de desenho em que cada um tem uma cor.
+- **Love Alarm** (2019, 8 episódios mais 6 da segunda temporada): um aplicativo avisa quando alguém por perto gosta de você.
+
+## Se você quer mais do elenco
+
+- **My Dearest Nemesis** (2025, 12 episódios): Mun Ka-young reencontra no trabalho o garoto que conheceu em um jogo on-line.
+- **The WONDERfools** (2026, 8 episódios): Cha Eun-woo em comédia de superpoderes.
+
+## Quem fica com quem em Beleza Verdadeira?
+
+**Atenção, spoiler.** Ju-kyung termina com Su-ho, personagem de Cha Eun-woo. Seo-jun, vivido por Hwang In-yeop, fica como amigo e segue a carreira de cantor.
+
+## Terá segunda temporada?
+
+Não há segunda temporada anunciada até a data deste guia. Se a saudade for de uniforme e recreio, veja a lista de [doramas escolares](/guias/doramas-escolares).
+T,
+    'dora' => ['Romance jovem em episódios curtos', ['um-beijo-de-natal-do-meu-rival-dublado', 'jogue-me-duas-vezes', 'acelerando-meu-coracao-dublado', 'a-farsa-antes-do-sim-dublado'], ['genero/rom-escolar', 'Ver romances escolares']],
+    'mais' => ['doramas-escolares', 'doramas-comedia-romantica', 'atores-coreanos'], 'termos' => ['beleza verdadeira', 'true beauty', 'mun ka', 'moon ga', 'hwang in'],
+],
+'doramas-parecidos-com-a-imperatriz-se-casou-novamente' => [
+    'grupo' => 'listas', 'menu' => 'Tipo A Imperatriz', 'titulo' => 'A Imperatriz Se Casou Novamente: episódios, 2ª temporada e 7 doramas parecidos', 'busca' => 'A Imperatriz Se Casou Novamente: episódios e doramas parecidos',
+    'desc' => 'Quantos episódios tem A Imperatriz Se Casou Novamente, quem está no elenco, se haverá segunda temporada e 7 doramas parecidos.',
+    'corpo' => <<<'T'
+O imperador pede o divórcio para ficar com outra. A imperatriz aceita, com uma condição: autorização para se casar com o herdeiro do reino vizinho. É dessa cena que nasce **A Imperatriz Se Casou Novamente**.
+
+## Quantos episódios tem?
+
+São **10 episódios**, no Disney+, com áudio em coreano e opção dublada. Os quatro primeiros saíram em 3 de novembro de 2026 e a previsão era terminar em 25 de novembro. A história vem de um romance on-line que também virou quadrinho.
+
+## Quem é quem
+
+- **Navier**: a imperatriz, vivida por Shin Min-a.
+- **Sovieshu**: o imperador, vivido por Ju Ji-hoon.
+- **Heinrey**: o príncipe do Reino Ocidental, vivido por Lee Jong-suk.
+- **Rashta**: a mulher que se aproxima do imperador, vivida por Lee Se-young.
+
+## Vai ter segunda temporada?
+
+Ainda não há confirmação do Disney+ até a data deste guia. O romance original é longo, então material não falta.
+
+## O que ver depois: rainhas que não abaixam a cabeça
+
+- **Papel de Rainha** (2022, 16 episódios): uma rainha enfrenta o palácio inteiro pelos filhos.
+- **Imperatriz Ki** (2013, 51 episódios): de prisioneira a imperatriz, com dois homens poderosos no caminho.
+- **Rainha Cheorin** (Mr. Queen, 2020, 20 episódios): a versão engraçada, com um chef preso no corpo da rainha.
+
+## O que ver depois: amor e coroa
+
+- **Perfect Crown** (2026, 12 episódios): IU e Byeon Woo-seok em uma Coreia que ainda tem família real.
+- **Vestido com Mangas Vermelhas** (2021, 17 episódios): Lee Se-young, a Rashta, em um dos romances mais tristes do gênero.
+- **Alquimia das Almas** (2022, 20 episódios mais 10): fantasia em um reino inventado.
+
+## O que ver depois: a volta por cima da esposa
+
+- **A Esposa do Meu Marido** (Marry My Husband, 2024, 16 episódios): traída, ela volta dez anos no tempo.
+
+Quem gosta desse momento em que ele percebe o que perdeu vai se achar nas [novelinhas de ex-marido arrependido](/guias/novelinhas-ex-marido-arrependido). Para mais reis e rainhas, veja os [doramas de época](/guias/doramas-de-epoca).
+T,
+    'dora' => ['Ela foi embora, e ele se arrependeu', ['a-gloria-da-ex-esposa-bilionaria-apos-o-divorcio', 'ele-escolheu-outra-no-altar', 'do-campones-ao-marido-da-imperatriz', 'de-dona-de-casa-a-rainha-dos-bilhoes'], ['genero/pos-divorcio', 'Ver histórias pós-divórcio']],
+    'mais' => ['doramas-de-epoca', 'novelinhas-ex-marido-arrependido', 'doramas-de-vinganca'], 'termos' => ['imperatriz se casou', 'remarried empress', 'shin min'],
+],
+'doramas-de-terror' => [
+    'grupo' => 'listas', 'menu' => 'Terror e suspense', 'titulo' => 'Doramas de terror e suspense: 11 séries para ver de luz acesa', 'busca' => 'Doramas de terror e suspense: 11 séries para assistir',
+    'desc' => 'Doramas de terror e suspense: zumbis em Kingdom, monstros em Sweet Home, espíritos em Revenant e assassinos, com grau de medo.',
+    'corpo' => <<<'T'
+O terror coreano gosta mais de clima do que de susto fácil. A lista vai do sobrenatural ao suspense policial, com um aviso sobre o que cada um tem de pesado.
+
+## Zumbis e monstros
+
+- **Kingdom** (2019, duas temporadas de 6 episódios): zumbis na era Joseon.
+- **All of Us Are Dead** (2022, 12 episódios): o surto começa em um colégio.
+- **Sweet Home** (2020, três temporadas de 10, 8 e 8 episódios): moradores de um prédio viram monstros. A primeira é a mais elogiada.
+- **Parasyte: The Grey** (2024, 6 episódios): parasitas tomam o cérebro das pessoas.
+
+## Espíritos e possessão
+
+- **Revenant** (2023, 12 episódios): uma jovem é seguida por um demônio que realiza desejos.
+- **The Guest** (2018, 16 episódios): um vidente, um padre e uma policial atrás de um espírito. É o mais assustador da lista.
+- **Profecia do Inferno** (Hellbound, 2021, duas temporadas de 6 episódios): criaturas anunciam o dia da morte de cada pecador.
+
+## Medo de gente
+
+- **Strangers from Hell** (2019, 10 episódios): a pensão barata tem os piores vizinhos possíveis.
+- **Beyond Evil** (2021, 16 episódios): dois policiais desconfiam um do outro.
+- **Flor do Mal** (Flower of Evil, 2020, 16 episódios): a detetive começa a suspeitar do marido perfeito.
+
+## Terror para quem tem medo
+
+- **The Master's Sun** (2013, 17 episódios): ela vê fantasmas, e eles somem quando ela toca no chefe. Tem mais romance do que susto.
+
+## Qual é o menos pesado?
+
+**The Master's Sun**, sem dúvida. Depois dele, **Kingdom**, que tem sangue, mas funciona como aventura. Deixe **The Guest** para quando houver companhia. Quem prefere pancadaria a fantasma pode ir para os [doramas de ação](/guias/doramas-de-acao).
+T,
+    'dora' => ['Criaturas da noite, com romance no lugar do susto', ['casei-com-o-rei-vampiro-depois-que-me-trairam', 'morde-me-com-ternura-herdeiro-vampiro', 'a-loba-de-gelo-2', 'tarde-demais-sou-a-companheira-do-alfa-db3c'], ['genero/vampiro', 'Ver séries de vampiro']],
+    'mais' => ['doramas-de-acao', 'novelinhas-de-lobisomem', 'doramas-escolares'], 'termos' => ['terror', 'suspense', 'zumbi', 'zumbis', 'sobrenatural', 'assombra'],
+],
+'doramas-mulher-disfarcada-de-homem' => [
+    'grupo' => 'listas', 'menu' => 'Ela se disfarça de homem', 'titulo' => 'Doramas em que ela se disfarça de homem: 7 séries', 'busca' => 'Dorama em que ela se disfarça de homem: 7 séries',
+    'desc' => 'Procurando aquele dorama em que a mulher finge ser homem? Veja 7 séries, com o motivo do disfarce para você reconhecer a história.',
+    'corpo' => <<<'T'
+Você viu um trecho, não pegou o nome e só lembra que ela fingia ser homem. O motivo do disfarce costuma ser a melhor pista, então a lista começa por ele.
+
+## Nos dias de hoje
+
+- **Para conseguir emprego em uma cafeteria**: **Coffee Prince** (2007, 17 episódios), com Yoon Eun-hye e Gong Yoo.
+- **Para substituir o irmão gêmeo em uma banda**: **You're Beautiful** (2009, 16 episódios), com Park Shin-hye.
+- **Para estudar no colégio do ídolo dela**: **To the Beautiful You** (2012, 16 episódios), com Sulli e Minho, do SHINee.
+- **Porque foi criada como menino pela família**: **Bromance** (2015, 18 episódios), que é taiwanês.
+
+## Em época antiga
+
+- **Para assumir o lugar do irmão morto no trono**: **O Rei de Porcelana** (2021, 20 episódios), com Park Eun-bin e Rowoon.
+- **Porque foi parar no palácio como eunuco**: **Amor ao Luar** (2016, 18 episódios), com Kim Yoo-jung e Park Bo-gum.
+- **Para estudar em uma escola proibida a mulheres**: **Sungkyunkwan Scandal** (2010, 20 episódios), com Park Min-young.
+
+## E quando é o contrário?
+
+Em **The Tale of Nokdu** (2019, 32 episódios de meia hora), é ele quem se veste de mulher para entrar em uma aldeia só de viúvas. Em **Rainha Cheorin** (2020, 20 episódios), um chef acorda no corpo da rainha, então não é disfarce, é troca de corpo.
+
+## Por qual começar?
+
+**Coffee Prince** se quer o clássico, **O Rei de Porcelana** se quer se emocionar e **Amor ao Luar** se quer um casal fofo. Os do palácio também estão na lista de [doramas de época](/guias/doramas-de-epoca).
+T,
+    'dora' => ['Identidade secreta em episódios curtos', ['casamento-relampago-com-o-bilionario-secreto', 'casei-pobre-amei-um-bilionario-dublado', 'o-soldado-ao-lado-da-ceo-dublado', 'a-farsa-antes-do-sim-dublado'], ['genero/ident-oculta', 'Ver identidade oculta']],
+    'mais' => ['doramas-de-epoca', 'doramas-comedia-romantica', 'doramas-de-viagem-no-tempo'], 'termos' => ['disfarça', 'disfarçada', 'coffee prince', 'rei de porcelana', 'park eun-bin', 'park eun bin'],
+],
 'doramas-2027' => [
     'grupo' => 'listas', 'menu' => 'Doramas de 2027', 'titulo' => 'Doramas de 2027: estreias e segundas temporadas já previstas', 'busca' => 'Doramas de 2027: datas de estreia e séries que voltam',
     'desc' => 'O que já se sabe dos doramas de 2027: datas de janeiro a maio, All of Us Are Dead 2, elenco e o que ainda não foi confirmado.',
@@ -639,6 +818,35 @@ T,
     'dora' => ['Novelinhas dubladas para ver agora', ['de-plebeia-a-princesa-da-mafia-dublado', 'o-taxista-de-ferro-dublado', 'o-soldado-ao-lado-da-ceo-dublado', 'escolhi-seu-rival-dublado'], ['genero/dublado', 'Ver todas as dubladas']],
     'mais' => ['novelinhas-de-bilionario', 'novelinhas-de-mafia', 'frases-em-coreano-dos-doramas'], 'termos' => ['dublado', 'dublada', 'dublagem'],
 ],
+'novela-das-frutas' => [
+    'grupo' => 'novelinhas', 'menu' => 'Novela das frutas', 'titulo' => 'Novela das frutas: quem são Moranguete e Abacatudo', 'busca' => 'Novela das frutas: Moranguete, Abacatudo e onde assistir',
+    'desc' => 'O que é a novela das frutas, quem são Moranguete e Abacatudo, onde assistir, como é feita com IA e por que não é para crianças.',
+    'corpo' => <<<'T'
+Um morango traído por um abacate, com direito a barraco e reconciliação. A **novela das frutas** é uma série de vídeos curtos feitos com inteligência artificial, em que frutas ganham rosto, voz e problemas de gente grande. Em 2026, virou febre no Brasil.
+
+## Quem são Moranguete e Abacatudo?
+
+São o casal mais conhecido. **Moranguete** é o morango e **Abacatudo** é o abacate, e a história deles gira em torno de traição, briga e reconciliação. Como muitos perfis fazem a própria versão, a trama muda de um canal para outro.
+
+## De onde veio a ideia?
+
+A versão brasileira é uma adaptação de **Fruit Love Island**, tendência que se popularizou nos Estados Unidos. Aqui ela ganhou o tempero das novelas de TV e das novelinhas verticais. Marcas conhecidas também entraram na brincadeira.
+
+## Onde assistir?
+
+No TikTok e no Instagram, em perfis dedicados ao tema. Cada parte costuma ter de dois a quatro minutos e termina em suspense. Não existe um canal único nem uma ordem oficial, então siga o mesmo perfil para não se perder.
+
+## É para crianças?
+
+Não, apesar da aparência de desenho. Há cenas sexuais, violência doméstica e nenhuma classificação indicativa. As histórias também foram criticadas por retratar as mulheres como interesseiras.
+
+## Novela de IA e novelinha vertical são a mesma coisa?
+
+Não. As duas são curtas e feitas para o celular, mas a novelinha vertical tradicional tem atores de verdade, roteiro fechado e final. Se o que prende você é a traição seguida de arrependimento, veja as [novelinhas de ex-marido arrependido](/guias/novelinhas-ex-marido-arrependido).
+T,
+    'dora' => ['Traição e reviravolta, com atores de verdade', ['minha-irma-me-roubou-tudo-dublado', 'ele-escolheu-outra-no-altar', 'coracao-ja-era-dublado', 'escolhi-seu-rival-dublado'], ['genero/vinganca', 'Ver histórias de vingança']],
+    'mais' => ['novelinhas-ex-marido-arrependido', 'novelinhas-dubladas', 'novelinhas-de-bilionario'], 'termos' => ['novela das frutas', 'moranguete', 'inteligência artificial'],
+],
 'oppa-unnie-hyung-noona' => [
     'grupo' => 'dicionario', 'menu' => 'Oppa, unnie, hyung e noona', 'titulo' => 'Oppa, unnie, hyung e noona: o que significam e quem usa', 'busca' => 'O que significa oppa, unnie, hyung e noona nos doramas',
     'desc' => 'Oppa, unnie, hyung, noona, sunbae, ssi e ajumma: o que cada palavra significa, quem pode usar e por que vira cena de romance.',
@@ -826,6 +1034,70 @@ Não entendeu alguma gíria? O [dicionário do K-pop](/guias/dicionario-do-kpop)
 T,
     'dora' => ['Clima de vampiro também em série', ['casei-com-o-rei-vampiro-depois-que-me-trairam', 'morde-me-com-ternura-herdeiro-vampiro', 'acelerando-meu-coracao-dublado', 'jogue-me-duas-vezes'], ['genero/vampiro', 'Ver séries de vampiro']],
     'mais' => ['dicionario-do-kpop', 'doramas-com-idols-de-kpop', 'frases-em-coreano-dos-doramas'], 'termos' => ['bts', 'blackpink', 'stray kids', 'twice', 'spotify'],
+],
+'atores-coreanos' => [
+    'grupo' => 'dicionario', 'menu' => 'Atores coreanos', 'titulo' => 'Atores coreanos famosos e em quais doramas ver cada um', 'busca' => 'Atores coreanos famosos: em quais doramas ver cada um',
+    'desc' => 'Doramas com Cha Eun-woo, Song Kang, Park Bo-gum, Jung Hae-in, Lee Min-ho, Ji Chang-wook e outros atores coreanos, por onde começar.',
+    'corpo' => <<<'T'
+Gostou de um ator e quer ver tudo dele? Estes são alguns dos nomes que os brasileiros mais procuram, cada um com três séries para começar.
+
+## Cha Eun-woo
+
+Cantor do ASTRO e ator. Está no serviço militar, com dispensa prevista para janeiro de 2027.
+
+- **Beleza Verdadeira** (2020, 16 episódios)
+- **Minha Identidade É Beleza Gangnam** (2018, 16 episódios)
+- **The WONDERfools** (2026, 8 episódios)
+
+## Song Kang
+
+Voltou do serviço militar e estreou no segundo semestre de 2026 como um pianista prodígio.
+
+- **Four Hands** (2026, 12 episódios)
+- **Meu Demônio Favorito** (2023, 16 episódios)
+- **Sweet Home** (2020, 10 episódios na primeira temporada)
+
+## Park Bo-gum
+
+- **Se a Vida Te Der Tangerinas** (2025, 16 episódios)
+- **Amor ao Luar** (2016, 18 episódios)
+- **Reply 1988** (2015, 20 episódios)
+
+## Jung Hae-in
+
+- **O Amor Mora ao Lado** (Love Next Door, 2024, 16 episódios)
+- **D.P. Dog Day** (2021, duas temporadas de 6 episódios)
+- **Something in the Rain** (2018, 16 episódios)
+
+## Lee Min-ho
+
+- **Boys Over Flowers** (2009, 25 episódios)
+- **The Heirs** (2013, 20 episódios)
+- **O Rei Eterno** (The King: Eternal Monarch, 2020, 16 episódios)
+
+## Ji Chang-wook
+
+- **Healer** (2014, 20 episódios)
+- **Welcome to Samdal-ri** (2023, 16 episódios)
+- **The Manipulated** (2025, 12 episódios)
+
+## Byeon Woo-seok
+
+- **Lovely Runner** (2024, 16 episódios)
+- **Perfect Crown** (2026, 12 episódios)
+
+## Hyun Bin e Gong Yoo
+
+- **Pousando no Amor** (2019, 16 episódios), com Hyun Bin. Veja também os [doramas parecidos](/guias/doramas-parecidos-com-pousando-no-amor).
+- **Goblin** (2016, 16 episódios), com Gong Yoo.
+- **Coffee Prince** (2007, 17 episódios), com Gong Yoo.
+
+## Por que eles somem por mais de um ano?
+
+O serviço militar é obrigatório para os homens na Coreia do Sul e dura cerca de um ano e meio no Exército. Por isso muitos gravam séries antes e elas estreiam enquanto eles servem. Para os que também cantam, veja os [doramas com idols](/guias/doramas-com-idols-de-kpop).
+T,
+    'dora' => ['Novos galãs, em episódios curtos', ['viciada-no-meu-medico-ceo', 'acelerando-meu-coracao-dublado', 'madrasta-por-contrato', 'casamento-relampago-com-o-bilionario-secreto'], ['genero/romance', 'Ver romances']],
+    'mais' => ['doramas-com-idols-de-kpop', 'doramas-parecidos-com-beleza-verdadeira', 'doramas-parecidos-com-pousando-no-amor'], 'termos' => ['cha eun', 'song kang', 'park bo', 'jung hae', 'lee min-ho', 'ji chang', 'byeon woo', 'serviço militar', 'gong yoo', 'galã'],
 ],
 'doramas-japoneses' => [
     'grupo' => 'paises', 'menu' => 'Doramas japoneses', 'titulo' => 'Doramas japoneses: 6 séries para começar no J-drama', 'busca' => 'Doramas japoneses: 6 séries para começar no J-drama',
