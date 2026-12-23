@@ -369,20 +369,22 @@ function hermes_fora_do_tema(array $c, string $titulo, string $material): ?strin
     - kpop: grupo ou cantor de K-pop, e a animação KPop Demon Hunters
     - ator_asiatico: ator ou atriz de séries e filmes asiáticos
     - esporte
-    - outro: qualquer outra coisa, como política, economia, tecnologia, jogos, publicidade, séries e filmes feitos fora da Ásia
+    - outro: qualquer outra coisa, como política, economia, saúde, tecnologia, jogos, vagas de emprego, página de programação sem notícia, publicidade, séries e filmes feitos fora da Ásia
 
-    Vale o assunto principal, não uma palavra solta: um jogo de futebol chamado de "drama" é esporte.
-    nome: a série, filme, grupo ou artista de que a notícia trata, copiado letra por letra do material. Vazio se não houver.
+    Vale o assunto principal, não uma palavra solta: um jogo de futebol chamado de "drama" é esporte, e o efeito dos dramas curtos no cérebro é saúde.
+    nomes: até 3 séries, filmes, grupos ou artistas de que a notícia trata, um por item, copiados letra por letra do material. Lista vazia se não houver.
 
-    Responda SÓ com um JSON: {"assunto": "", "nome": ""}
+    Responda SÓ com um JSON: {"assunto": "", "nomes": [""]}
     TXT, ["<material>\nTítulo: $titulo\n\n" . mb_substr($material, 0, 2500) . "\n</material>"]);
     $assunto = is_string($r['assunto'] ?? null) ? trim($r['assunto']) : '';
-    $nome = is_string($r['nome'] ?? null) ? trim($r['nome']) : '';
+    $nomes = array_filter(array_map(fn($n) => is_string($n) ? trim($n) : '', (array)($r['nomes'] ?? [])));
     if (!in_array($assunto, $serve, true)) return 'fora do tema (' . (preg_match('/^\w{1,20}$/', $assunto) ? $assunto : 'sem assunto') . ')';
-    // Notícia geral sobre dramas curtos pode não citar uma obra; as outras têm de citar, e o nome tem de estar na fonte.
-    if ($nome === '') return $assunto === 'drama_curto' ? null : 'não cita série, filme, grupo ou artista';
+    // Notícia geral sobre dramas curtos pode não citar uma obra; as outras têm de citar, e um dos nomes tem de estar na fonte.
+    if (!$nomes) return $assunto === 'drama_curto' ? null : 'não cita série, filme, grupo ou artista';
     $junto = fn(string $s) => mb_strtolower(preg_replace('/[\s\p{P}\p{S}]+/u', '', $s));
-    return str_contains($junto($titulo . $material), $junto($nome)) ? null : "“{$nome}” não aparece na fonte";
+    $fonte = $junto($titulo . $material);
+    foreach ($nomes as $n) if ($junto($n) !== '' && str_contains($fonte, $junto($n))) return null;
+    return '“' . implode('”, “', $nomes) . '” não aparece na fonte';
 }
 
 /** Escreve e revisa até duas vezes o que não passar na checagem de SEO. */
