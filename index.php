@@ -51,7 +51,7 @@ if ($rota === '' || $rota === 'index.php') {
     if ($dupla) $h .= "<div class='dupla'>$dupla</div>";
     if ($l = $de('novidades', 4)) $h .= secao('Novidades', grade($l), 'novidades', 'Ver todas');
     if ($l = $de('kpop', 2)) $h .= secao('K-pop', grade($l, 2), 'kpop');
-    $h .= secao('Guias para escolher o que ver', lista_guias(['doramas-curtos', 'novelinhas-de-bilionario', 'doramas-parecidos-com-pousando-no-amor', 'oppa-unnie-hyung-noona', 'doramas-de-vinganca', 'doramas-2027']), 'guias', 'Ver todos');
+    $h .= secao('O que assistir', lista_guias(['doramas-curtos', 'novelinhas-de-bilionario', 'doramas-parecidos-com-pousando-no-amor', 'oppa-unnie-hyung-noona', 'doramas-de-vinganca', 'doramas-2027']), 'guias', 'Ver todos');
     pagina('Portal Dorama', 'Notícias, novidades e resumos de doramas, com rádio K-pop ao vivo.', $h, ['atual' => 'inicio']);
 } elseif (isset(CATEGORIAS[$rota])) {
     [$nome, $desc] = CATEGORIAS[$rota];
