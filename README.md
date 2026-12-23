@@ -29,6 +29,12 @@ Hoje: https://portal.doraimando.com. O endereço oficial fica em `data/config.ph
 
 Os links, o sitemap e o canonical usam esse endereço, e quem abre por outro é levado (301) para a mesma página nele. Para mudar de domínio, aponte o novo para a mesma pasta, ative o HTTPS e troque `site`: os endereços antigos passam a redirecionar sozinhos. Depois, salve a tela do Hermes. Sem `site`, como no computador, vale o endereço aberto.
 
+### Escondido do Google até o domínio próprio
+
+Desde 23/12/2026 o portal responde com `X-Robots-Tag: noindex` em todas as páginas e línguas, porque `data/config.php` tem `'oculto' => 'portal.doraimando.com'`. O robots.txt continua liberado: sem ler a página, o Google não vê o pedido.
+
+**No dia da mudança**, troque `site` e apague a linha `oculto`. O pedido só vale para o domínio escrito nela, então o novo não o herda. Depois confira com `curl -I https://NOVO-DOMINIO/` que não há `X-Robots-Tag` e só então envie o sitemap ao Google.
+
 ## Hermes (postagem automática)
 
 Em **Painel > Hermes**: cole a chave grátis do Gemini, confira as fontes e os horários e clique em *Ligar automático*. O Hermes lê as fontes e buscas, escreve a matéria em português, escolhe categoria e capa e publica com link para a fonte.

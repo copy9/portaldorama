@@ -12,7 +12,7 @@ const CATEGORIAS = [
 define('RAIZ', dirname(__DIR__));
 define('BASE', rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/'));
 
-/** O que muda em cada servidor (data/config.php): 'senha' é o hash do painel e 'site' o endereço oficial, como https://portal.exemplo.com. */
+/** O que muda em cada servidor (data/config.php): 'senha' é o hash do painel, 'site' o endereço oficial, como https://portal.exemplo.com, e 'oculto' o domínio escondido dos buscadores. */
 function config(string $k): string
 {
     static $c;
@@ -37,7 +37,11 @@ function ir_para_oficial(): void
 {
     if (!$site = rtrim(config('site'), '/')) return;
     $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-    if (strcasecmp(($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? ''), $site) === 0 && BASE === '') return;
+    if (strcasecmp(($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? ''), $site) === 0 && BASE === '') {
+        // Site em montagem: 'oculto' traz o endereço que os buscadores não devem listar. Outro domínio não herda.
+        if (strcasecmp(config('oculto'), (string)parse_url($site, PHP_URL_HOST)) === 0) header('X-Robots-Tag: noindex');
+        return;
+    }
     header('Location: ' . $site . '/' . ltrim(substr($_SERVER['REQUEST_URI'] ?? '/', strlen(BASE)), '/'), true, in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true) ? 301 : 308);
     exit;
 }
