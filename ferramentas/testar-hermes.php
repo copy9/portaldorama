@@ -2,11 +2,18 @@
 // Uso: php ferramentas/testar-hermes.php        testa as IAs com chave (sem mostrar a chave) e a busca de notícias de cada país
 //      php ferramentas/testar-hermes.php vi     escreve e publica uma matéria na língua pedida
 //      php ferramentas/testar-hermes.php vi assunto   só mostra quais notícias o Hermes aceitaria, sem escrever nem publicar
+//      php ferramentas/testar-hermes.php fotos  procura foto para as matérias do Hermes que estão sem
 if (PHP_SAPI !== 'cli') exit;
 require dirname(__DIR__) . '/inc/base.php';
 require dirname(__DIR__) . '/inc/cenas.php';
 require dirname(__DIR__) . '/inc/hermes.php';
 $c = hermes_config();
+if (($argv[1] ?? '') === 'fotos') {
+    $n = hermes_sozinho(fn() => hermes_fotos_que_faltam($c));
+    echo $n === null ? "Já há uma rodada em andamento.\n" : "Fotos novas: $n\n";
+    foreach (array_reverse(consulta('SELECT texto FROM hermes_registro ORDER BY id DESC LIMIT 12')) as $r) echo "- {$r['texto']}\n";
+    exit;
+}
 if ($l = $argv[1] ?? '') {
     if (!isset(LINGUAS[$l])) exit('Línguas: ' . implode(', ', array_keys(LINGUAS)) . "\n");
     if (($argv[2] ?? '') === 'assunto') {
