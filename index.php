@@ -58,6 +58,7 @@ if ($rota === '' || $rota === 'index.php') {
     $h = "<article class='materia'><header class='capa-materia " . cor($a) . ($a['imagem'] ? ' comfoto' : '') . "'>" . capa($a) . "<div class='texto'><p class='meta'><a class='pilula' href='" . url($a['categoria']) . "'>" . e(CATEGORIAS[$a['categoria']][0] ?? '') . '</a> ' . data_br($a['data']) . '</p><h1>' . e($a['titulo']) . '</h1><p>' . e($a['resumo']) . "</p></div></header><div class='corpo'>";
     if ($a['categoria'] === 'resumos') $h .= "<p class='aviso'>Contém spoilers dos episódios</p>";
     $h .= formatar($a['corpo']);
+    if ($a['imagem'] && ($a['credito'] ?? '') !== '') $h .= formatar('Foto: ' . $a['credito']);
     if ($a['fonte_url']) $h .= "<p class='fonte'>Fonte: <a href='" . e($a['fonte_url']) . "' rel='noopener'>" . e($a['fonte_nome'] ?: $a['fonte_url']) . '</a></p>';
     $h .= "</div></article><section class='secao'>" . $titulo('Continue lendo') . $grade($mais) . '</section>';
     pagina($a['titulo'], $a['resumo'], $h, ['atual' => $a['categoria'], 'caminho' => 'materia/' . $a['slug'], 'artigo' => $a]);

@@ -31,6 +31,12 @@ function hermes_db(): PDO
         $db->exec('CREATE TABLE IF NOT EXISTS hermes_config(k TEXT PRIMARY KEY, v TEXT NOT NULL)');
         $db->exec('CREATE TABLE IF NOT EXISTS hermes_vistos(id TEXT PRIMARY KEY, quando INTEGER NOT NULL)');
         $db->exec('CREATE TABLE IF NOT EXISTS hermes_registro(id INTEGER PRIMARY KEY, quando TEXT NOT NULL, tipo TEXT NOT NULL, texto TEXT NOT NULL)');
+        if (!in_array('origem', array_column($db->query('PRAGMA table_info(artigos)')->fetchAll(), 'name'), true)) {
+            $db->exec("ALTER TABLE artigos ADD COLUMN origem TEXT NOT NULL DEFAULT ''");
+            $db->exec("UPDATE artigos SET origem='hermes' WHERE 'Publicada: ' || titulo IN (SELECT texto FROM hermes_registro) OR 'Rascunho: ' || titulo IN (SELECT texto FROM hermes_registro)");
+        }
+        // Crédito da foto, no formato do texto do portal: [Autor, licença](link).
+        if (!in_array('credito', array_column($db->query('PRAGMA table_info(artigos)')->fetchAll(), 'name'), true)) $db->exec("ALTER TABLE artigos ADD COLUMN credito TEXT NOT NULL DEFAULT ''");
         $pronto = true;
     }
     return $db;
@@ -368,7 +374,7 @@ function hermes_gravar_imagem(string $dados): ?string
     return file_put_contents(RAIZ . '/uploads/' . $nome, $dados) ? $nome : null;
 }
 
-/** Candidatas do Wikimedia Commons: [id, endereço, miniatura, descrição, linha de crédito]. */
+/** Candidatas do Wikimedia Commons: [id, endereço, miniatura, descrição, crédito]. */
 function hermes_commons(string $busca): array
 {
     [$cod, $r] = hermes_http('https://commons.wikimedia.org/w/api.php?' . http_build_query(['action' => 'query', 'format' => 'json', 'generator' => 'search', 'gsrnamespace' => 6,
@@ -385,7 +391,7 @@ function hermes_commons(string $busca): array
         $end = (string)($i['thumburl'] ?? $i['url']);
         $autor = str_replace(['[', ']'], '', mb_substr($m('Artist') ?: 'autor desconhecido', 0, 80));
         $l[] = ['c:' . $p['title'], $end, preg_replace('~/\d+px-([^/]+)$~', '/330px-$1', $end), $p['title'] . '. ' . $m('ImageDescription'),
-            "Foto: [$autor, " . $m('LicenseShortName') . ', Wikimedia Commons](' . strtr((string)$i['descriptionurl'], ['(' => '%28', ')' => '%29']) . ')'];
+            "[$autor, " . $m('LicenseShortName') . ', Wikimedia Commons](' . strtr((string)$i['descriptionurl'], ['(' => '%28', ')' => '%29']) . ')'];
         if (count($l) >= 3) break;
     }
     return $l;
@@ -394,11 +400,11 @@ function hermes_commons(string $busca): array
 function hermes_pexels(string $busca, string $chave): array
 {
     [$cod, $r] = hermes_http('https://api.pexels.com/v1/search?' . http_build_query(['query' => $busca, 'per_page' => 2, 'orientation' => 'landscape']), null, ['Authorization: ' . $chave]);
-    return array_map(fn($p) => ['p:' . $p['id'], $p['src']['large2x'], $p['src']['medium'], (string)($p['alt'] ?? ''), 'Foto: [' . str_replace(['[', ']'], '', $p['photographer']) . ', Pexels](' . $p['url'] . ')'],
+    return array_map(fn($p) => ['p:' . $p['id'], $p['src']['large2x'], $p['src']['medium'], (string)($p['alt'] ?? ''), '[' . str_replace(['[', ']'], '', $p['photographer']) . ', Pexels](' . $p['url'] . ')'],
         $cod === 200 ? (json_decode($r, true)['photos'] ?? []) : []);
 }
 
-/** A IA olha as candidatas e dá notas; só usa foto com 6 ou mais. Devolve [arquivo, linha de crédito] ou null. */
+/** A IA olha as candidatas e dá notas; só usa foto com 6 ou mais. Devolve [arquivo, crédito] ou null. */
 function hermes_foto(array $c, array $a): ?array
 {
     $cand = [];
@@ -442,6 +448,7 @@ function hermes_foto(array $c, array $a): ?array
 
 function hermes_publicar(array $a): string
 {
+    hermes_db();
     $base = $slug = criar_slug($a['titulo']);
     for ($i = 2; consulta('SELECT 1 FROM artigos WHERE slug=?', [$slug]); $i++) $slug = "$base-$i";
     $cat = isset(CATEGORIAS[$a['categoria'] ?? '']) ? $a['categoria'] : 'noticias';
@@ -449,6 +456,7 @@ function hermes_publicar(array $a): string
         'slug' => $slug, 'categoria' => $cat, 'tag' => mb_substr((string)($a['tag'] ?? ''), 0, 24), 'titulo' => mb_substr($a['titulo'], 0, 160), 'resumo' => mb_substr($a['resumo'], 0, 240), 'corpo' => $a['corpo'],
         'cena' => isset(CENAS[$a['cena'] ?? '']) ? $a['cena'] : ['noticias' => 'tv', 'novidades' => 'claquete', 'resumos' => 'retrato', 'kpop' => 'show'][$cat],
         'imagem' => $a['imagem'] ?? null, 'fonte_nome' => $a['fonte_nome'] ?? '', 'fonte_url' => $a['fonte_url'] ?? '', 'publicado' => (int)($a['publicado'] ?? 1), 'data' => date('Y-m-d H:i:s'),
+        'origem' => $a['origem'] ?? 'hermes', 'credito' => $a['credito'] ?? '',
     ];
     db()->prepare('INSERT INTO artigos(' . implode(',', array_keys($l)) . ') VALUES(' . rtrim(str_repeat('?,', count($l)), ',') . ')')->execute(array_values($l));
     return $slug;
@@ -491,7 +499,7 @@ function hermes_rodada(array $c, int $limite): int
             $a += ['fonte_nome' => $item['fonte'], 'fonte_url' => $item['link'], 'publicado' => $c['rascunho'] !== '1'];
             if ($c['fotos'] === '1') {
                 try {
-                    if ($f = hermes_foto($c, $a)) { $a['imagem'] = $f[0]; $a['corpo'] .= "\n\n" . $f[1]; }
+                    if ($f = hermes_foto($c, $a)) { $a['imagem'] = $f[0]; $a['credito'] = $f[1]; }
                 } catch (RuntimeException) {} // Sem foto, fica a capa em 3D.
             }
             hermes_publicar($a);
@@ -582,6 +590,7 @@ function hermes_rede(array $c, string $publica = HERMES_CHAVE_PUBLICA): int
         if (!is_array($m) || !($d = hermes_conferir($m, $dom, $publica)) || hermes_visto('rede:' . $d['id'])) continue;
         $corpo = hermes_html_para_texto((string)($d['html'] ?? ''));
         $img = null;
+        $cred = '';
         if ($f = $d['imagens'][0] ?? null) {
             [, $r] = hermes_http(HERMES_REDE . '?' . http_build_query(['acao' => 'imagem', 'id' => $f['id'] ?? '']), null, [], 60);
             $dados = hermes_b64((string)(json_decode($r, true)['dados'] ?? ''));
@@ -592,10 +601,9 @@ function hermes_rede(array $c, string $publica = HERMES_CHAVE_PUBLICA): int
             if ($cod === 200) $img = hermes_gravar_imagem($dados);
             $cred = (string)($d['credito'] ?? '');
         }
-        if ($img && $cred !== '') $corpo .= "\n\nFoto: $cred";
         $resumo = trim((string)($d['resumo'] ?? '')) ?: mb_strimwidth(hermes_limpo(preg_match('~<p>.*?</p>~s', formatar($corpo), $x) ? str_replace('<br>', ' ', $x[0]) : ''), 0, 200, '…');
         $slug = hermes_publicar(['titulo' => trim((string)$d['titulo']), 'resumo' => $resumo, 'corpo' => $corpo, 'categoria' => hermes_categoria((string)($d['categoria'] ?? '')),
-            'tag' => (string)($d['tags'][0] ?? ''), 'imagem' => $img]);
+            'tag' => (string)($d['tags'][0] ?? ''), 'imagem' => $img, 'origem' => 'rede', 'credito' => $img ? $cred : '']);
         hermes_marcar('rede:' . $d['id']);
         hermes_registrar('Rede Hermes publicou: ' . $d['titulo'], 'ok');
         $post(['acao' => 'entregue', 'id' => $d['id'], 'dominio' => $dom, 'link' => rtrim($c['site'], '/') . '/materia/' . $slug]);
@@ -656,30 +664,65 @@ function hermes_apos_visita(): void
 
 /* ---------- painel ---------- */
 
+/** Próxima rodada marcada, em segundos, ou null se o automático estiver pausado. */
+function hermes_proxima(array $c): ?int
+{
+    if ($c['ativo'] !== '1') return null;
+    foreach (['today', 'tomorrow'] as $dia) foreach (hermes_horarios($c['horarios']) as $h) if (($t = (int)strtotime("$dia $h")) > time()) return $t;
+    return null;
+}
+
+/** O que falta para o automático funcionar, ou '' se está tudo pronto. */
+function hermes_falta(array $c): string
+{
+    if (!hermes_tem_ia($c)) return 'a chave do Gemini';
+    if (!hermes_fontes($c['fontes']) && !hermes_linhas($c['buscas'])) return 'pelo menos uma fonte ou busca';
+    return $c['horarios'] === '' ? 'pelo menos um horário' : '';
+}
+
 function hermes_acao(string $acao): void
 {
-    if ($acao === 'hermes_agora') {
-        if (!hermes_tem_ia(hermes_config())) voltar('Cole e salve a chave do Gemini primeiro.', '?hermes=1');
-        hermes_guardar(['pedido' => '1']);
-        voltar('O Hermes começou a escrever. Acompanhe no registro.', '?hermes=1#registro');
-    }
-    if ($acao !== 'hermes_salvar') voltar('Ação desconhecida.', '?hermes=1');
     $antes = hermes_config();
-    $faixa = fn(string $k, int $min, int $max) => (string)max($min, min($max, (int)texto($k)));
-    $local = in_array(hermes_dominio($_SERVER['HTTP_HOST'] ?? ''), ['localhost', '127.0.0.1', ''], true);
-    $c = ['fontes' => texto('fontes'), 'buscas' => texto('buscas'), 'estilo' => mb_substr(texto('estilo'), 0, 2000), 'horarios' => implode(', ', hermes_horarios(texto('horarios'))), 'por_rodada' => $faixa('por_rodada', 1, 10), 'idade' => $faixa('idade', 1, 168),
-        'palavras' => $faixa('palavras', 200, 1200), 'site' => $local ? '' : site_url()];
-    foreach (['ativo', 'rascunho', 'fotos', 'rede'] as $k) $c[$k] = isset($_POST[$k]) ? '1' : '0';
-    // Campo vazio mantém a chave salva.
-    foreach (HERMES_CHAVES as $k) if (isset($_POST["sem_$k"])) $c[$k] = ''; elseif (texto($k) !== '') $c[$k] = texto($k);
-    $novo = array_merge($antes, $c);
-    $falta = !hermes_tem_ia($novo) ? 'a chave do Gemini' : (!hermes_fontes($c['fontes']) && !hermes_linhas($c['buscas']) ? 'pelo menos uma fonte ou busca' : ($c['horarios'] === '' ? 'pelo menos um horário' : ''));
-    if ($c['ativo'] === '1' && $falta) $c['ativo'] = '0';
-    // Ao ligar ou mudar os horários, espera o próximo em vez de rodar pelo que já passou.
-    if ($c['ativo'] === '1' && ($antes['ativo'] !== '1' || $antes['horarios'] !== $c['horarios'])) $c['ultima'] = time();
-    if ($c['rede'] === '1' && $antes['rede'] !== '1') $c['rede_ultima'] = 0;
+    $secao = texto('secao');
+    $ir = fn(string $aviso, string $s = '') => voltar($aviso, '?p=hermes' . ($s ? "&s=$s" : ''));
+    $lista = fn(string $k) => array_map(fn($v) => is_string($v) ? trim($v) : '', is_array($_POST[$k] ?? null) ? array_values($_POST[$k]) : []);
+
+    if ($acao === 'hermes_agora') {
+        if (!hermes_tem_ia($antes)) $ir('Cole e salve a chave do Gemini primeiro.', 'chaves');
+        hermes_guardar(['pedido' => '1']);
+        $ir('O Hermes começou a escrever. Acompanhe por aqui.', 'registro');
+    }
+    if ($acao === 'hermes_ligar') {
+        if ($falta = hermes_falta($antes)) $ir("Para ligar o automático, falta $falta.", hermes_tem_ia($antes) ? ($antes['horarios'] === '' ? '' : 'fontes') : 'chaves');
+        // Espera o próximo horário em vez de rodar pelo que já passou.
+        hermes_guardar(['ativo' => '1', 'ultima' => time()]);
+        $ir('Postagem automática ligada.');
+    }
+    if ($acao === 'hermes_pausar') { hermes_guardar(['ativo' => '0']); $ir('Postagem automática pausada.'); }
+    if ($acao !== 'hermes_salvar') $ir('Ação desconhecida.');
+
+    if ($secao === 'fontes') {
+        [$nomes, $ends] = [$lista('fonte_nome'), $lista('fonte_url')];
+        $l = [];
+        foreach ($ends as $i => $end) if ($end !== '') $l[] = trim(str_replace('|', ' ', $nomes[$i] ?? '')) . ' | ' . (preg_match('~^https?://~i', $end) ? $end : "https://$end");
+        $c = ['fontes' => implode("\n", $l), 'buscas' => implode("\n", array_filter($lista('busca')))];
+    } elseif ($secao === 'chaves') {
+        $c = [];
+        // Campo vazio mantém a chave salva.
+        foreach (HERMES_CHAVES as $k) if (isset($_POST["sem_$k"])) $c[$k] = ''; elseif (texto($k) !== '') $c[$k] = texto($k);
+    } else {
+        $faixa = fn(string $k, int $min, int $max) => (string)max($min, min($max, (int)texto($k)));
+        $local = in_array(hermes_dominio($_SERVER['HTTP_HOST'] ?? ''), ['localhost', '127.0.0.1', ''], true);
+        $c = ['horarios' => implode(', ', hermes_horarios(implode(' ', $lista('horario')))), 'por_rodada' => $faixa('por_rodada', 1, 10), 'idade' => $faixa('idade', 1, 168),
+            'palavras' => $faixa('palavras', 200, 1200), 'estilo' => mb_substr(texto('estilo'), 0, 2000), 'site' => $local ? '' : site_url()];
+        foreach (['rascunho', 'fotos', 'rede'] as $k) $c[$k] = isset($_POST[$k]) ? '1' : '0';
+        if ($antes['horarios'] !== $c['horarios']) $c['ultima'] = time();
+        if ($c['rede'] === '1' && $antes['rede'] !== '1') $c['rede_ultima'] = 0;
+    }
+    $falta = hermes_falta(array_merge($antes, $c));
+    if ($falta && $antes['ativo'] === '1') $c['ativo'] = '0';
     hermes_guardar($c);
     // Saiu da rede: avisa a central para não enviar mais.
-    if ($antes['rede'] === '1' && $c['rede'] === '0' && $c['site'] !== '') hermes_rede(hermes_config());
-    voltar(isset($_POST['ativo']) && $falta ? "Salvo, mas o automático ficou desligado: falta $falta." : 'Hermes salvo.', '?hermes=1');
+    if ($antes['rede'] === '1' && ($c['rede'] ?? '1') === '0' && $c['site'] !== '') hermes_rede(hermes_config());
+    $ir($falta && $antes['ativo'] === '1' ? "Salvo, mas o automático foi pausado: falta $falta." : 'Alterações salvas.', in_array($secao, ['fontes', 'chaves'], true) ? $secao : '');
 }

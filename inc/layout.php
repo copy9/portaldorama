@@ -102,7 +102,7 @@ function pagina(string $titulo, string $descricao, string $conteudo, array $op =
 </header>
 <main id="conteudo" tabindex="-1"><?= $conteudo ?></main>
 <footer class="pe">
-<?= $marca ?>
+<span data-admin-logo style="width:30px;opacity:.6"><?= $simbolo ?></span>
 <nav aria-label="Rodapé"><?= $menu ?></nav>
 <p>Cada matéria traz o link da fonte. As capas em 3D são do portal.</p>
 </footer>
@@ -115,6 +115,7 @@ function pagina(string $titulo, string $descricao, string $conteudo, array $op =
 <nav class="abas" aria-label="Atalhos"><?= $item('inicio', 'Início', 'inicio') . $item('noticias', 'Notícias', 'noticias') . $item('resumos', 'Resumos', 'resumos') . $item('kpop', 'K-pop', 'kpop') . $item('radio', 'Rádio', 'radio') ?></nav>
 <script>window.RADIOS=<?= json_encode(require RAIZ . '/inc/radios.php', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <script src="<?= ativo('app.js') ?>"></script>
+<script src="<?= ativo('entrar.js') ?>" defer></script>
 </body>
 </html><?php
 }

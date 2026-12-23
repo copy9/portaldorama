@@ -9,7 +9,7 @@ php ferramentas/criar-senha.php
 php -S localhost:8080 ferramentas/servidor.php
 ```
 
-Site em http://localhost:8080 e painel em http://localhost:8080/admin.php.
+Site em http://localhost:8080. Para abrir o painel, clique 5 vezes seguidas na logo do rodapé.
 
 ## Colocar no ar
 
@@ -21,7 +21,7 @@ O banco é criado no primeiro acesso, com as matérias de `inc/sementes.php`. Na
 
 ## Hermes (postagem automática)
 
-Em **Painel > Hermes**: cole a chave grátis do Gemini, confira as fontes e os horários e marque *Postar automaticamente*. O Hermes lê as fontes e buscas, escreve a matéria em português, escolhe categoria e capa e publica com link para a fonte.
+Em **Painel > Hermes**: cole a chave grátis do Gemini, confira as fontes e os horários e clique em *Ligar automático*. O Hermes lê as fontes e buscas, escreve a matéria em português, escolhe categoria e capa e publica com link para a fonte.
 
 Para os horários saírem em ponto, crie um cron a cada 10 minutos no servidor:
 
@@ -38,10 +38,11 @@ Precisa das extensões curl, dom, mbstring, simplexml e sodium do PHP.
 ## Onde mexer
 
 - Matérias e agenda: painel
-- Hermes: `inc/hermes.php` (motor), `inc/hermes-seo.php` (checagem de SEO) e `inc/hermes-painel.php` (tela)
+- Hermes: `inc/hermes.php` (motor), `inc/hermes-seo.php` (checagem de SEO) e `inc/painel/hermes.php` (tela)
 - Estações da rádio: `inc/radios.php`
 - Capas em 3D: imagens em `img/`, lista em `inc/cenas.php` e cores de fundo em `estilo.css` (`.c-nome`)
 - Modelos 3D das capas: `ferramentas/capas/gerar.py` (Blender, opcional)
-- Cores e layout: `estilo.css`
+- Cores e layout do site: `estilo.css`
+- Painel: telas em `inc/painel/`, aparência em `painel.css`, janela de login em `entrar.js`
 
 A rádio é transmitida por [LISTEN.moe](https://listen.moe).
