@@ -35,6 +35,14 @@ function grade(array $l, int $max = 4, string $classe = ''): string
     return "<div class='grade n$n $classe'>" . implode('', array_map(fn($a) => cartao($a, '', $tam), $l)) . '</div>';
 }
 
+/** Lista de guias em cartões de texto. */
+function lista_guias(array $slugs, string $h = 'h3'): string
+{
+    $r = '';
+    foreach ($slugs as $s) if ($g = guias()[$s] ?? null) $r .= "<li><a href='" . url("guias/$s") . "'><$h>" . e($g['titulo']) . "</$h><p>" . e($g['desc']) . '</p></a></li>';
+    return "<ul class='guias'>$r</ul>";
+}
+
 function secao(string $titulo, string $conteudo, string $link = '', string $rotulo = 'Ver tudo'): string
 {
     return "<section class='secao'><div class='cab'><h2>$titulo</h2>" . ($link ? "<a href='" . url($link) . "'>$rotulo</a>" : '') . "</div>$conteudo</section>";
@@ -68,16 +76,16 @@ function form_busca(string $q = '', string $id = 'q'): string
 
 function pagina(string $titulo, string $descricao, string $conteudo, array $op = []): void
 {
-    $cheio = $titulo === 'Portal Dorama' ? 'Portal Dorama: notícias, resumos e rádio K-pop' : "$titulo | Portal Dorama";
+    $cheio = $titulo === 'Portal Dorama' ? 'Portal Dorama: notícias, resumos e rádio K-pop' : $op['busca'] ?? "$titulo | Portal Dorama";
     $atual = $op['atual'] ?? '';
     $item = fn(string $s, string $n) => '<a href="' . url($s) . '"' . ($atual === $s ? ' aria-current="page"' : '') . '>' . $n . '</a>';
     $menu = '';
     foreach (CATEGORIAS as $s => $c) $menu .= $item($s, $c[0]);
-    $menu .= $item('agenda', 'Agenda');
+    $menu .= $item('guias', 'Guias') . $item('agenda', 'Agenda');
     $simbolo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="9" fill="#d3122f"/><path fill="#fff" fill-rule="evenodd" d="M13 10h10.500C32 10 37 15.500 37 24s-5 14-13.500 14H13zm7 6.200v15.600h3c4.500 0 6.800-2.700 6.800-7.800s-2.300-7.800-6.800-7.800z"/></svg>';
     $canon = site_url($op['caminho'] ?? '');
     $foto = isset($op['artigo']) ? foto($op['artigo']) : null;
-    $ld = isset($op['artigo']) ? ['@context' => 'https://schema.org', '@type' => 'NewsArticle', 'headline' => $titulo, 'description' => $descricao, 'datePublished' => date('c', strtotime($op['artigo']['data'])), 'mainEntityOfPage' => $canon, 'publisher' => ['@type' => 'Organization', 'name' => 'Portal Dorama']] + ($foto ? ['image' => site_url($foto['src'])] : []) : null;
+    $ld = isset($op['artigo']) ? ['@context' => 'https://schema.org', '@type' => 'NewsArticle', 'headline' => $titulo, 'description' => $descricao, 'datePublished' => date('c', strtotime($op['artigo']['data'])), 'mainEntityOfPage' => $canon, 'publisher' => ['@type' => 'Organization', 'name' => 'Portal Dorama']] + ($foto ? ['image' => site_url($foto['src'])] : []) : ($op['ld'] ?? null);
     ?><!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -106,6 +114,7 @@ function pagina(string $titulo, string $descricao, string $conteudo, array $op =
 <div class="d">
 <a class="marca" href="<?= url() ?>" aria-label="Portal Dorama, início">Portal <b>Dorama</b></a>
 <nav class="menu" aria-label="Principal"><?= $menu . $item('radio', 'Rádio') ?></nav>
+<a class="assistir" href="<?= e(dora_url()) ?>" target="_blank" rel="noopener">Assistir<span> novelinhas</span></a>
 <a class="lupa" href="<?= url('busca') ?>" data-busca aria-label="Buscar"><?= LUPA ?></a>
 </div>
 <div class="faixa" id="faixa-busca" hidden><?= form_busca() ?></div>
@@ -115,6 +124,8 @@ function pagina(string $titulo, string $descricao, string $conteudo, array $op =
 <span class="marca" data-admin-logo>Portal Dorama</span>
 <nav aria-label="Rodapé"><?= $menu . $item('radio', 'Rádio') ?></nav>
 <p>Cada matéria traz o link da fonte e o crédito da foto.</p>
+<div class="pe-guias"><?php foreach (GRUPOS_GUIAS as $k => $n): ?><section><h2><?= $n ?></h2><ul><?php foreach (guias() as $s => $g) if ($g['grupo'] === $k) { ?><li><a href="<?= url("guias/$s") ?>"><?= e($g['menu']) ?></a></li><?php } ?></ul></section><?php endforeach ?>
+<section><h2>Doraimando</h2><ul><?php foreach (['catalogo' => 'Catálogo de séries', 'genero/dublado' => 'Séries dubladas', 'guias/novelinhas-verticais' => 'O que são novelinhas verticais', 'guias/perguntas-frequentes' => 'Quantos episódios são grátis', 'baixar-app' => 'Baixar o app'] as $c => $n): ?><li><a href="<?= e(dora_url($c)) ?>" target="_blank" rel="noopener"><?= $n ?></a></li><?php endforeach ?></ul></section></div>
 </div></footer>
 <aside class="player" aria-label="Rádio"><div class="d">
 <button type="button" class="tocar" data-tocar aria-label="Tocar a rádio"></button>

@@ -2,9 +2,12 @@
 require __DIR__ . '/inc/base.php';
 require __DIR__ . '/inc/cenas.php';
 require __DIR__ . '/inc/layout.php';
+require __DIR__ . '/inc/doraimando.php';
 require __DIR__ . '/inc/hermes.php';
 if (isset($_GET['hermes'])) { ignore_user_abort(true); http_response_code(204); hermes_no_horario(); exit; }
 register_shutdown_function('hermes_apos_visita');
+
+guias(); // Também define os grupos usados no menu e no rodapé.
 
 $rota = trim(rawurldecode(substr(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/', strlen(BASE))), '/');
 $partes = explode('/', $rota);
@@ -36,6 +39,8 @@ if ($rota === '' || $rota === 'index.php') {
     if ($l = $de('noticias', 4)) $h .= secao('Notícias', grade($l), 'noticias', 'Ver todas');
     if ($l = $de('resumos', 3)) $h .= secao('Resumos de episódios', grade($l, 3, 'retrato'), 'resumos', 'Ver todos');
 
+    $h .= chamada_dora('Novelinhas para ver agora', SERIES_CAPA);
+
     // Audiência: os números da matéria mais recente que traz o ranking.
     $ranking = current(array_filter($todos, fn($a) => stripos($a['tag'] . $a['titulo'], 'audiência') !== false && preg_match('/^:: /m', $a['corpo'])));
     $dupla = ($ag = $futuros(5)) ? secao('Agenda', lista_agenda($ag), 'agenda', 'Ver completa') : '';
@@ -46,6 +51,7 @@ if ($rota === '' || $rota === 'index.php') {
     if ($dupla) $h .= "<div class='dupla'>$dupla</div>";
     if ($l = $de('novidades', 4)) $h .= secao('Novidades', grade($l), 'novidades', 'Ver todas');
     if ($l = $de('kpop', 2)) $h .= secao('K-pop', grade($l, 2), 'kpop');
+    $h .= secao('Guias para escolher o que ver', lista_guias(['doramas-curtos', 'novelinhas-de-bilionario', 'doramas-parecidos-com-pousando-no-amor', 'oppa-unnie-hyung-noona', 'doramas-de-vinganca', 'doramas-2027']), 'guias', 'Ver todos');
     pagina('Portal Dorama', 'Notícias, novidades e resumos de doramas, com rádio K-pop ao vivo.', $h, ['atual' => 'inicio']);
 } elseif (isset(CATEGORIAS[$rota])) {
     [$nome, $desc] = CATEGORIAS[$rota];
@@ -64,8 +70,36 @@ if ($rota === '' || $rota === 'index.php') {
     }
     $h .= "<div class='corpo'>" . ($a['categoria'] === 'resumos' ? "<p class='aviso'>Contém spoilers dos episódios</p>" : '') . formatar($a['corpo']);
     if ($a['fonte_url']) $h .= "<p class='fonte'>Fonte: <a href='" . e($a['fonte_url']) . "' rel='noopener'>" . e($a['fonte_nome'] ?: $a['fonte_url']) . '</a></p>';
-    $h .= "</div></article>" . ($mais ? secao('Continue lendo', grade($mais, 3)) : '');
+    // Toda matéria, escrita à mão ou pelo Hermes, termina com séries da Doraimando e o guia do assunto.
+    $gs = guia_da_materia($a);
+    $g = $gs ? guias()[$gs] : null;
+    $h .= ($g ? "<p class='leia'>Guia: <a href='" . url("guias/$gs") . "'>" . e($g['titulo']) . '</a></p>' : '') . '</div></article>' . chamada_dora(...($g['dora'] ?? ['Novelinhas para ver agora', SERIES_CAPA])) . ($mais ? secao('Continue lendo', grade($mais, 3)) : '');
     pagina($a['titulo'], $a['resumo'], $h, ['atual' => $a['categoria'], 'caminho' => 'materia/' . $a['slug'], 'artigo' => $a]);
+} elseif ($rota === 'guias') {
+    $h = $cab('Guias', 'Listas para escolher o próximo dorama, novelinhas para ver no celular e o significado das palavras que todo fã usa.');
+    foreach (GRUPOS_GUIAS as $k => $nome) {
+        $h .= secao($nome, lista_guias(array_keys(array_filter(guias(), fn($g) => $g['grupo'] === $k))));
+        if ($k === 'novelinhas') $h .= chamada_dora('Novelinhas para ver agora', array_slice(SERIES_CAPA, 0, 4));
+    }
+    pagina('Guias de doramas e novelinhas', 'O que assistir por gênero, novelinhas verticais, frases em coreano e dicionário do K-pop.', $h, ['atual' => 'guias', 'caminho' => 'guias']);
+} elseif ($partes[0] === 'guias' && count($partes) === 2 && ($g = guias()[$partes[1]] ?? null)) {
+    $caminho = 'guias/' . $partes[1];
+    // A chamada entra no meio do texto, entre dois subtítulos, e os links internos ganham o endereço do site.
+    $corpo = formatar(str_replace('](/', '](' . site_url(), $g['corpo']));
+    $ps = preg_split('/(?=<h2>)/', $corpo);
+    $meio = intdiv(count($ps), 2);
+    $h = "<article class='materia guia'><header><p class='k'><a href='" . url('guias') . "'>Guias</a></p><h1>" . e($g['titulo']) . "</h1><p class='linha'>" . e($g['desc']) . "</p><p class='meta'>Atualizado em <time datetime='" . GUIAS_DATA . "'>" . data_br(GUIAS_DATA) . '</time></p></header>'
+        . "<div class='corpo'>" . implode('', array_slice($ps, 0, $meio)) . '</div>' . chamada_dora(...$g['dora']) . "<div class='corpo'>" . implode('', array_slice($ps, $meio)) . '</div></article>'
+        . secao('Veja também', lista_guias($g['mais']));
+    $quem = ['@type' => 'Organization', 'name' => 'Portal Dorama', 'url' => site_url()];
+    $ld = ['@context' => 'https://schema.org', '@graph' => [
+        ['@type' => 'Article', 'headline' => $g['titulo'], 'description' => $g['desc'], 'datePublished' => GUIAS_DATA, 'dateModified' => GUIAS_DATA, 'mainEntityOfPage' => site_url($caminho), 'author' => $quem, 'publisher' => $quem],
+        ['@type' => 'BreadcrumbList', 'itemListElement' => [['@type' => 'ListItem', 'position' => 1, 'name' => 'Guias', 'item' => site_url('guias')], ['@type' => 'ListItem', 'position' => 2, 'name' => $g['titulo'], 'item' => site_url($caminho)]]],
+    ]];
+    pagina($g['titulo'], $g['desc'], $h, ['busca' => $g['busca'], 'atual' => 'guias', 'caminho' => $caminho, 'ld' => $ld]);
+} elseif ($rota === 'robots.txt') {
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "User-agent: *\nDisallow: " . url('admin.php') . "\nDisallow: " . url('busca') . "\n\nSitemap: " . site_url('sitemap.xml') . "\n";
 } elseif ($rota === 'agenda') {
     $l = $futuros(100);
     pagina('Agenda de estreias', 'Datas de estreia de doramas.', $cab('Agenda de estreias', 'Datas na Coreia. A chegada ao Brasil pode variar conforme a plataforma.') . ($l ? lista_agenda($l, true) : '<p>Nenhuma estreia marcada.</p>'), ['atual' => 'agenda', 'caminho' => 'agenda']);
@@ -76,7 +110,8 @@ if ($rota === '' || $rota === 'index.php') {
     $q = trim((string)($_GET['q'] ?? ''));
     $b = '%' . addcslashes($q, '%_\\') . '%';
     $l = consulta("SELECT * FROM artigos WHERE (titulo LIKE :b ESCAPE '\\' OR resumo LIKE :b ESCAPE '\\' OR corpo LIKE :b ESCAPE '\\') AND " . PUBLICO . ' ORDER BY data DESC LIMIT 40', $agora + [':b' => $b]);
-    pagina('Busca', 'Busca no Portal Dorama', $cab($q === '' ? 'Todas as matérias' : "Busca por “{$q}”", count($l) === 1 ? '1 matéria encontrada' : count($l) . ' matérias encontradas') . form_busca($q, 'q2') . ($l ? grade($l, 3) : ''), ['caminho' => 'busca']);
+    $gs = $q === '' ? [] : array_slice(array_keys(array_filter(guias(), fn($g) => mb_stripos($g['titulo'] . ' ' . $g['busca'] . ' ' . $g['desc'] . ' ' . implode(' ', $g['termos']) . ' ' . $g['corpo'], $q) !== false)), 0, 6);
+    pagina('Busca', 'Busca no Portal Dorama', $cab($q === '' ? 'Todas as matérias' : "Busca por “{$q}”", count($l) === 1 ? '1 matéria encontrada' : count($l) . ' matérias encontradas') . form_busca($q, 'q2') . ($l ? grade($l, 3) : '') . ($gs ? secao('Guias', lista_guias($gs)) : '') . (!$l && !$gs ? chamada_dora('Procurando algo para assistir?', array_slice(SERIES_CAPA, 0, 4)) : ''), ['caminho' => 'busca']);
 } elseif ($rota === 'rss.xml' || $rota === 'sitemap.xml') {
     header('Content-Type: application/xml; charset=utf-8');
     $l = consulta('SELECT * FROM artigos WHERE ' . PUBLICO . ' ORDER BY data DESC LIMIT ' . ($rota === 'rss.xml' ? 30 : 5000), $agora);
@@ -87,7 +122,8 @@ if ($rota === '' || $rota === 'index.php') {
         echo '</channel></rss>';
     } else {
         echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-        foreach (['', ...array_keys(CATEGORIAS), 'agenda', 'radio'] as $c) echo '<url><loc>' . e(site_url($c)) . '</loc></url>';
+        foreach (['', ...array_keys(CATEGORIAS), 'guias', 'agenda', 'radio'] as $c) echo '<url><loc>' . e(site_url($c)) . '</loc></url>';
+        foreach (array_keys(guias()) as $s) echo '<url><loc>' . e(site_url("guias/$s")) . '</loc><lastmod>' . GUIAS_DATA . '</lastmod></url>';
         foreach ($l as $a) echo '<url><loc>' . e(site_url('materia/' . $a['slug'])) . '</loc><lastmod>' . date('Y-m-d', strtotime($a['data'])) . '</lastmod></url>';
         echo '</urlset>';
     }

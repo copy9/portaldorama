@@ -67,6 +67,24 @@ function quando(string $iso): string
     return substr($iso, 0, 10) === date('Y-m-d') ? date('H\\hi', strtotime($iso)) : implode(' ', array_slice(explode(' ', data_br($iso)), 0, 2));
 }
 
+/** Todos os guias de inc/guias.php, ou um só. */
+function guias(): array { static $g; return $g ??= require RAIZ . '/inc/guias.php'; }
+
+/** Guia que combina com a matéria: o termo precisa aparecer no título, na etiqueta ou no resumo. */
+function guia_da_materia(array $a): ?string
+{
+    $limpo = fn(string $s) => ' ' . trim(preg_replace('/[^\p{L}\p{N}]+/u', ' ', mb_strtolower($s))) . ' ';
+    [$alto, $texto] = [$limpo($a['titulo'] . ' ' . $a['tag'] . ' ' . $a['resumo']), $limpo($a['corpo'])];
+    $melhor = null;
+    $max = 0;
+    foreach (guias() as $slug => $g) {
+        $n = 0;
+        foreach ($g['termos'] as $t) if ($x = substr_count($alto, $limpo($t))) $n += 5 * $x + min(3, substr_count($texto, $limpo($t)));
+        if ($n > $max) [$melhor, $max] = [$slug, $n];
+    }
+    return $melhor;
+}
+
 function criar_slug(string $s): string
 {
     $s = strtr(mb_strtolower($s), ['á'=>'a','à'=>'a','â'=>'a','ã'=>'a','é'=>'e','ê'=>'e','í'=>'i','ó'=>'o','ô'=>'o','õ'=>'o','ú'=>'u','ü'=>'u','ç'=>'c']);
