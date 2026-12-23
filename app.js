@@ -6,14 +6,14 @@
   // Rádio: o <audio> vive fora do conteúdo trocado, então não para ao navegar.
   const audio = new Audio();
   audio.preload = 'none';
-  let est = +guarda('estacao') || 0, ws, bate, tentativa, ligado = false, texto = 'Aperte o play para começar';
+  let est = +guarda('estacao') || 0, ws, bate, tentativa, ligado = false, texto = TXT.play;
   if (!RADIOS[est]) est = 0;
 
   const pintar = () => {
     raiz.classList.toggle('tocando', ligado);
     $$('[data-agora]').forEach(e => e.textContent = texto);
     $$('[data-nome]').forEach(e => e.textContent = RADIOS[est].nome);
-    $$('[data-tocar]').forEach(e => e.setAttribute('aria-label', ligado ? 'Pausar a rádio' : 'Tocar a rádio'));
+    $$('[data-tocar]').forEach(e => e.setAttribute('aria-label', ligado ? TXT.pausar : TXT.tocar));
     $$('[data-estacao]').forEach(e => e.setAttribute('aria-pressed', +e.dataset.estacao === est));
   };
   const dizer = t => { texto = t; pintar(); };
@@ -32,27 +32,27 @@
         const artistas = (m.d.song.artists || []).map(nome).join(', ');
         const musica = m.d.song.titleRomaji || m.d.song.title;
         dizer(artistas ? `${musica}, ${artistas}` : musica);
-        if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: musica, artist: artistas, album: 'Rádio Dorama' });
+        if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: musica, artist: artistas, album: TXT.radio_nome });
       }
     };
     ws.onclose = () => { clearInterval(bate); if (ligado) setTimeout(() => ligado && ouvirNomes(), 5000); };
   };
 
-  const parar = (t = 'Rádio pausada') => {
+  const parar = (t = TXT.pausada) => {
     ligado = false; clearTimeout(tentativa); raiz.classList.remove('carregando');
     audio.pause(); audio.removeAttribute('src'); audio.load(); fechar(); dizer(t);
   };
   const conectar = () => {
     raiz.classList.add('carregando');
     audio.src = RADIOS[est].stream;
-    audio.play().catch(e => { if (e.name === 'NotAllowedError') parar('Toque no play para ouvir'); });
+    audio.play().catch(e => { if (e.name === 'NotAllowedError') parar(TXT.toque); });
   };
   const tocar = () => {
     if (window.PREVIA) return dizer('A rádio toca no site publicado. Esta prévia bloqueia áudio externo.');
-    ligado = true; dizer('Sintonizando...'); conectar(); ouvirNomes();
+    ligado = true; dizer(TXT.sintonizando); conectar(); ouvirNomes();
   };
-  audio.addEventListener('playing', () => { raiz.classList.remove('carregando'); if (texto === 'Sintonizando...' || texto.startsWith('Sinal')) dizer('No ar'); });
-  const caiu = () => { if (!ligado) return; dizer('Sinal fraco, tentando de novo...'); clearTimeout(tentativa); tentativa = setTimeout(() => ligado && conectar(), 4000); };
+  audio.addEventListener('playing', () => { raiz.classList.remove('carregando'); if (texto === TXT.sintonizando || texto === TXT.fraco) dizer(TXT.no_ar); });
+  const caiu = () => { if (!ligado) return; dizer(TXT.fraco); clearTimeout(tentativa); tentativa = setTimeout(() => ligado && conectar(), 4000); };
   audio.addEventListener('error', caiu);
   audio.addEventListener('ended', caiu);
   if ('mediaSession' in navigator) { navigator.mediaSession.setActionHandler('play', tocar); navigator.mediaSession.setActionHandler('pause', () => parar()); }
@@ -61,6 +61,12 @@
   vol.value = guarda('volume') ?? 80;
   audio.volume = vol.value / 100;
   vol.addEventListener('input', () => { audio.volume = vol.value / 100; guarda('volume', vol.value); });
+
+  // Botão da rádio no canto: o player só aparece quando alguém abre.
+  const caixa = document.getElementById('radio-caixa'), abre = document.querySelector('[data-abrir-radio]');
+  const abrirRadio = sim => { caixa.hidden = !sim; abre.setAttribute('aria-expanded', sim); abre.setAttribute('aria-label', sim ? TXT.fechar : TXT.abrir); };
+  // Com o rodapé na tela, o botão parado sai da frente.
+  new IntersectionObserver(l => raiz.classList.toggle('no-rodape', l[0].isIntersecting)).observe(document.querySelector('.pe'));
 
   const faixa = document.getElementById('faixa-busca');
   const buscar = abrir => { faixa.hidden = !abrir; if (abrir) faixa.querySelector('input').focus(); };
@@ -88,19 +94,25 @@
       const r = await fetch(url);
       const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
       if (n !== pedido) return;
-      if (!doc.getElementById('conteudo')) throw 0;
+      // Outra língua troca também o menu, o rodapé e a rádio: precisa da página inteira.
+      if (!doc.getElementById('conteudo') || doc.documentElement.lang !== raiz.lang) throw 0;
       if (nova) history.pushState(null, '', r.url);
+      caminho = location.pathname + location.search;
       trocar(doc);
     } catch { if (n === pedido) location.href = url; }
   };
 
   document.addEventListener('click', ev => {
+    if (ev.target.closest('[data-abrir-radio]')) return abrirRadio(caixa.hidden);
+    if (!caixa.hidden && !ev.target.closest('.player')) abrirRadio(false);
     if (ev.target.closest('[data-tocar]')) return ligado ? parar() : tocar();
     const b = ev.target.closest('[data-estacao]');
     if (b) { est = +b.dataset.estacao; guarda('estacao', est); return tocar(); }
     if (ev.target.closest('[data-busca]')) { ev.preventDefault(); return buscar(faixa.hidden); }
+    const idiomas = document.querySelector('.idiomas');
+    if (idiomas.open && !ev.target.closest('.idiomas')) idiomas.open = false;
     const a = ev.target.closest('a');
-    if (window.PREVIA || !a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target || a.origin !== location.origin) return;
+    if (window.PREVIA || !a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || a.target || a.origin !== location.origin || a.closest('.idiomas')) return;
     if (a.getAttribute('href').startsWith('#') || /\.\w+$|\/admin/.test(a.pathname)) return;
     ev.preventDefault(); ir(a.href);
   });
@@ -109,6 +121,8 @@
     ev.preventDefault();
     ir(ev.target.action + '?' + new URLSearchParams(new FormData(ev.target)));
   });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !caixa.hidden) { abrirRadio(false); abre.focus(); } });
+  document.addEventListener('keydown', ev => { const i = document.querySelector('.idiomas'); if (ev.key === 'Escape' && i.open) { i.open = false; i.querySelector('summary').focus(); } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !faixa.hidden) { buscar(false); document.querySelector('[data-busca]').focus(); } });
   let caminho = location.pathname + location.search;
   addEventListener('popstate', () => {

@@ -1,7 +1,8 @@
 <?php
 const LUPA = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15.200 15.200 5 5"/></svg>';
-function link_artigo(array $a): string { return url('materia/' . $a['slug']); }
-function etiqueta(array $a): string { return $a['tag'] !== '' ? $a['tag'] : (CATEGORIAS[$a['categoria']][0] ?? ''); }
+function etiqueta(array $a): string { return $a['tag'] !== '' ? $a['tag'] : nome_categoria($a['categoria']); }
+/** Nas outras línguas as categorias se resumem a duas: séries e K-pop. */
+function nome_categoria(string $c): string { return lingua() === 'pt' ? CATEGORIAS[$c][0] ?? '' : t($c === 'kpop' ? 'kpop' : ($c === 'resumos' ? 'resumos' : 'dramas')); }
 
 /** Foto da matéria: a enviada pelo painel ou, nas matérias iniciais, a de inc/fotos.php. */
 function foto(array $a): ?array
@@ -9,7 +10,10 @@ function foto(array $a): ?array
     static $fixas;
     $fixas ??= require RAIZ . '/inc/fotos.php';
     if ($a['imagem']) return ['src' => 'uploads/' . $a['imagem'], 'menor' => '', 'pos' => '50% 22%', 'legenda' => '', 'credito' => $a['credito'] ?? ''];
-    if (!$f = $fixas[$a['slug']] ?? null) return null;
+    // As notícias iniciais das dez línguas trazem [arquivo, posição, legenda] junto do texto.
+    if ($n = noticias_iniciais($a['lingua'] ?? 'pt')[$a['slug']]['foto'] ?? null) $f = [...$n, FOTOS_CREDITOS[$n[0]] ?? ''];
+    elseif (!$f = $fixas[$a['slug']] ?? null) return null;
+    if (!is_file(RAIZ . "/img/fotos/$f[0].jpg")) return null;
     return ['src' => "img/fotos/$f[0].jpg", 'menor' => "img/fotos/$f[0]-p.jpg", 'pos' => $f[1], 'legenda' => $f[2], 'credito' => $f[3]];
 }
 
@@ -52,34 +56,69 @@ function lista_agenda(array $itens, bool $conta = false): string
     return "<ul class='agenda'>$h</ul>";
 }
 
+/** As estações com o nome na língua da página. */
+function radios(): array
+{
+    $l = require RAIZ . '/inc/radios.php';
+    if (lingua() !== 'pt') foreach ($l as $i => $r) if (isset(ESTACOES[$i])) $l[$i]['nome'] = t(ESTACOES[$i]);
+    return $l;
+}
+const ESTACOES = ['estacao0', 'estacao1'];
+
 function bloco_radio(string $h = 'h2'): string
 {
     $op = '';
-    foreach (require RAIZ . '/inc/radios.php' as $i => $r) $op .= "<button type='button' data-estacao='$i'>" . e($r['nome']) . '</button>';
-    return "<section class='estudio'><div><$h>Rádio Dorama</$h><p>K-pop ao vivo, 24 horas. A música continua enquanto você lê as matérias.</p><div class='estacoes' role='group' aria-label='Estações'>$op</div></div>"
-        . "<div class='mesa'><button type='button' class='tocar' data-tocar aria-label='Tocar a rádio'></button><div><p>Tocando agora</p><b data-agora>Aperte o play para começar</b></div></div>"
-        . "<p class='credito'>Transmissão de <a href='https://listen.moe' rel='noopener'>LISTEN.moe</a></p></section>";
+    foreach (radios() as $i => $r) $op .= "<button type='button' data-estacao='$i'>" . e($r['nome']) . '</button>';
+    return "<section class='estudio'><div><$h>" . e(t('radio_nome')) . "</$h><p>" . e(t('radio_desc')) . "</p><div class='estacoes' role='group' aria-label='" . e(t('estacoes')) . "'>$op</div></div>"
+        . "<div class='mesa'><button type='button' class='tocar' data-tocar aria-label='" . e(t('tocar')) . "'></button><div><p>" . e(t('tocando')) . '</p><b data-agora>' . e(t('play')) . "</b></div></div>"
+        . "<p class='credito'>" . e(t('radio_credito')) . " <a href='https://listen.moe' rel='noopener'>LISTEN.moe</a></p></section>";
 }
 
 function form_busca(string $q = '', string $id = 'q'): string
 {
-    return '<form class="busca" action="' . url('busca') . '" role="search"><input id="' . $id . '" type="search" name="q" placeholder="Série, ator ou grupo" aria-label="Buscar série, ator ou grupo" value="' . e($q) . '"><button>Buscar</button></form>';
+    return '<form class="busca" action="' . url(na_lingua('busca')) . '" role="search"><input id="' . $id . '" type="search" name="q" placeholder="' . e(t('placeholder')) . '" aria-label="' . e(t('buscar')) . '" value="' . e($q) . '"><button>' . e(t('buscar')) . '</button></form>';
+}
+
+function rss(array $artigos, string $descricao): void
+{
+    header('Content-Type: application/xml; charset=utf-8');
+    echo '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Portal Dorama</title><link>' . e(site_url(na_lingua())) . '</link><description>' . e($descricao) . '</description><language>' . LINGUAS[lingua()]['html'] . '</language>';
+    foreach ($artigos as $a) {
+        $fim = e(site_url(caminho_artigo($a)));
+        echo '<item><title>' . e($a['titulo']) . "</title><link>$fim</link><guid>$fim</guid><pubDate>" . date(DATE_RSS, strtotime($a['data'])) . '</pubDate><description>' . e($a['resumo']) . '</description></item>';
+    }
+    echo '</channel></rss>';
+}
+
+/** Links do rodapé com as palavras mais buscadas do país, cada uma para a notícia mais nova sobre ela. */
+function assuntos(): string
+{
+    $h = '';
+    foreach (consulta("SELECT slug,lingua,foco FROM artigos WHERE lingua=? AND foco<>'' AND publicado=1 AND data<=? GROUP BY foco ORDER BY MAX(data) DESC LIMIT 12", [lingua(), date('Y-m-d H:i:s')]) as $a)
+        $h .= '<li><a href="' . e(link_artigo($a)) . '">' . e($a['foco']) . '</a></li>';
+    return $h;
 }
 
 function pagina(string $titulo, string $descricao, string $conteudo, array $op = []): void
 {
-    $cheio = $titulo === 'Portal Dorama' ? 'Portal Dorama: notícias, resumos e rádio K-pop' : "$titulo | Portal Dorama";
+    $cheio = $titulo === 'Portal Dorama' ? 'Portal Dorama: ' . (lingua() === 'pt' ? 'notícias, resumos e rádio K-pop' : t('titulo')) : $op['busca'] ?? "$titulo | Portal Dorama";
     $atual = $op['atual'] ?? '';
-    $item = fn(string $s, string $n) => '<a href="' . url($s) . '"' . ($atual === $s ? ' aria-current="page"' : '') . '>' . $n . '</a>';
+    $item = fn(string $s, string $n) => '<a href="' . url(na_lingua($s)) . '"' . ($atual === $s ? ' aria-current="page"' : '') . '>' . $n . '</a>';
     $menu = '';
-    foreach (CATEGORIAS as $s => $c) $menu .= $item($s, $c[0]);
-    $menu .= $item('agenda', 'Agenda');
+    $pt = lingua() === 'pt';
+    if ($pt) {
+        foreach (CATEGORIAS as $s => $c) $menu .= $item($s, $c[0]);
+        $menu .= $item('guias', 'Guias') . $item('agenda', 'Agenda');
+    } else $menu = $item('dramas', t('dramas')) . $item('kpop', t('kpop'));
+    $menu .= $item('radio', t('radio'));
+    $linguas = '';
+    foreach (LINGUAS as $l => $d) $linguas .= '<a href="' . url(na_lingua('', $l)) . '" lang="' . $d['html'] . '" hreflang="' . $d['html'] . '"' . ($l === lingua() ? ' aria-current="true"' : '') . ">$d[nome]</a>";
     $simbolo = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="9" fill="#d3122f"/><path fill="#fff" fill-rule="evenodd" d="M13 10h10.500C32 10 37 15.500 37 24s-5 14-13.500 14H13zm7 6.200v15.600h3c4.500 0 6.800-2.700 6.800-7.800s-2.300-7.800-6.800-7.800z"/></svg>';
     $canon = site_url($op['caminho'] ?? '');
     $foto = isset($op['artigo']) ? foto($op['artigo']) : null;
-    $ld = isset($op['artigo']) ? ['@context' => 'https://schema.org', '@type' => 'NewsArticle', 'headline' => $titulo, 'description' => $descricao, 'datePublished' => date('c', strtotime($op['artigo']['data'])), 'mainEntityOfPage' => $canon, 'publisher' => ['@type' => 'Organization', 'name' => 'Portal Dorama']] + ($foto ? ['image' => site_url($foto['src'])] : []) : null;
+    $ld = isset($op['artigo']) ? ['@context' => 'https://schema.org', '@type' => 'NewsArticle', 'inLanguage' => LINGUAS[lingua()]['html'], 'headline' => $titulo, 'description' => $descricao, 'datePublished' => date('c', strtotime($op['artigo']['data'])), 'mainEntityOfPage' => $canon, 'publisher' => ['@type' => 'Organization', 'name' => 'Portal Dorama']] + ($foto ? ['image' => site_url($foto['src'])] : []) : ($op['ld'] ?? null);
     ?><!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="<?= LINGUAS[lingua()]['html'] ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -87,7 +126,8 @@ function pagina(string $titulo, string $descricao, string $conteudo, array $op =
 <meta name="description" content="<?= e($descricao) ?>">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="<?= e($canon) ?>">
-<meta property="og:site_name" content="Portal Dorama">
+<?php if (!empty($op['linguas'])) foreach (['x-default' => ''] + array_combine(array_column(LINGUAS, 'html'), array_map(fn($l) => na_lingua('', $l), array_keys(LINGUAS))) as $h => $c): ?><link rel="alternate" hreflang="<?= $h ?>" href="<?= e(site_url($c)) ?>">
+<?php endforeach ?><meta property="og:site_name" content="Portal Dorama">
 <meta property="og:title" content="<?= e($titulo) ?>">
 <meta property="og:description" content="<?= e($descricao) ?>">
 <meta property="og:type" content="<?= $ld ? 'article' : 'website' ?>">
@@ -95,33 +135,41 @@ function pagina(string $titulo, string $descricao, string $conteudo, array $op =
 <?php if ($foto): ?><meta property="og:image" content="<?= e(site_url($foto['src'])) ?>">
 <?php endif; if ($ld): ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 <?php endif; ?><link rel="icon" href="data:image/svg+xml,<?= rawurlencode($simbolo) ?>">
-<link rel="alternate" type="application/rss+xml" title="Portal Dorama" href="<?= url('rss.xml') ?>">
+<link rel="alternate" type="application/rss+xml" title="Portal Dorama" href="<?= url(na_lingua('rss.xml')) ?>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap">
 <link rel="stylesheet" href="<?= ativo('estilo.css') ?>">
 </head>
 <body>
-<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<a class="pular" href="#conteudo"><?= e(t('pular')) ?></a>
 <header class="topo">
 <div class="d">
-<a class="marca" href="<?= url() ?>" aria-label="Portal Dorama, início">Portal <b>Dorama</b></a>
-<nav class="menu" aria-label="Principal"><?= $menu . $item('radio', 'Rádio') ?></nav>
-<a class="lupa" href="<?= url('busca') ?>" data-busca aria-label="Buscar"><?= LUPA ?></a>
+<a class="marca" href="<?= url(na_lingua()) ?>" aria-label="Portal Dorama, <?= e(mb_strtolower(t('inicio'))) ?>">Portal <b>Dorama</b></a>
+<nav class="menu" aria-label="<?= e(t('principal')) ?>"><?= $menu ?></nav>
+<a class="assistir" href="<?= e(dora_url($pt ? '' : lingua())) ?>" target="_blank" rel="noopener"><?= t('assistir') ?></a>
+<details class="idiomas"><summary aria-label="<?= e(t('idioma') . ': ' . LINGUAS[lingua()]['nome']) ?>"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9s.5-6 3.500-9z"/></svg><b><?= strtoupper(lingua()) ?></b></summary><div><?= $linguas ?></div></details>
+<a class="lupa" href="<?= url(na_lingua('busca')) ?>" data-busca aria-label="<?= e(t('buscar')) ?>"><?= LUPA ?></a>
 </div>
 <div class="faixa" id="faixa-busca" hidden><?= form_busca() ?></div>
 </header>
 <main id="conteudo" class="d" tabindex="-1"><?= $conteudo ?></main>
 <footer class="pe"><div class="d">
-<span class="marca" data-admin-logo>Portal Dorama</span>
-<nav aria-label="Rodapé"><?= $menu . $item('radio', 'Rádio') ?></nav>
-<p>Cada matéria traz o link da fonte e o crédito da foto.</p>
+<?php if ($pt): ?><div class="pe-guias"><?php foreach (GRUPOS_GUIAS as $k => $n): ?><section><h2><?= $n ?></h2><ul><?php foreach (guias() as $s => $g) if ($g['grupo'] === $k) { ?><li><a href="<?= url("guias/$s") ?>"><?= e($g['menu']) ?></a></li><?php } ?></ul></section><?php endforeach ?>
+<section><h2>Doraimando</h2><ul><?php foreach (['catalogo' => 'Catálogo de séries', 'genero/dublado' => 'Séries dubladas', 'guias/novelinhas-verticais' => 'O que são novelinhas verticais', 'guias/perguntas-frequentes' => 'Quantos episódios são grátis', 'baixar-app' => 'Baixar o app'] as $c => $n): ?><li><a href="<?= e(dora_url($c)) ?>" target="_blank" rel="noopener"><?= $n ?></a></li><?php endforeach ?></ul></section></div>
+<?php elseif ($buscas = assuntos()): ?><div class="pe-guias pe-assuntos"><section><h2><?= e(t('assuntos')) ?></h2><ul><?= $buscas ?></ul></section></div>
+<?php endif ?><div class="pe-fim"><span class="marca" data-admin-logo><?= $simbolo ?><span>Portal <b>Dorama</b></span></span>
+<nav aria-label="<?= $pt ? 'Rodapé' : e(t('inicio')) ?>"><?= $menu ?></nav>
+<p><?= e(t('rodape')) ?></p></div>
 </div></footer>
-<aside class="player" aria-label="Rádio"><div class="d">
-<button type="button" class="tocar" data-tocar aria-label="Tocar a rádio"></button>
-<div class="info"><b data-nome>Rádio Dorama</b><span data-agora aria-live="polite">Aperte o play para começar</span></div>
-<label class="volume">Volume<input id="volume" type="range" min="0" max="100" value="80"></label>
-</div></aside>
-<script>window.RADIOS=<?= json_encode(require RAIZ . '/inc/radios.php', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+<aside class="player" aria-label="<?= e(t('radio')) ?>">
+<div class="radio-caixa" id="radio-caixa" hidden>
+<button type="button" class="tocar" data-tocar aria-label="<?= e(t('tocar')) ?>"></button>
+<div class="info"><b data-nome><?= e(t('radio_nome')) ?></b><span data-agora aria-live="polite"><?= e(t('play')) ?></span></div>
+<label class="volume"><?= e(t('volume')) ?><input id="volume" type="range" min="0" max="100" value="80"></label>
+</div>
+<button type="button" class="radio-abre" data-abrir-radio aria-expanded="false" aria-controls="radio-caixa" aria-label="<?= e(t('abrir')) ?>"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></button>
+</aside>
+<script>window.RADIOS=<?= json_encode(radios(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?>;window.TXT=<?php $txt = []; foreach (['radio_nome', 'play', 'tocar', 'pausar', 'abrir', 'fechar', 'sintonizando', 'no_ar', 'fraco', 'pausada', 'toque'] as $k) $txt[$k] = t($k); echo json_encode($txt, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
 <script src="<?= ativo('app.js') ?>"></script>
 <script src="<?= ativo('entrar.js') ?>" defer></script>
 </body>

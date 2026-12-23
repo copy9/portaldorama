@@ -3,5 +3,8 @@
 if (PHP_SAPI !== 'cli') exit;
 $senha = getenv('PORTAL_SENHA') ?: readline('Senha do painel (12 ou mais caracteres): ');
 if (strlen((string)$senha) < 12) { fwrite(STDERR, "Use pelo menos 12 caracteres.\n"); exit(1); }
-file_put_contents(dirname(__DIR__) . '/data/config.php', '<?php return ' . var_export(['senha' => password_hash($senha, PASSWORD_DEFAULT)], true) . ";\n");
+$arq = dirname(__DIR__) . '/data/config.php';
+$c = is_file($arq) ? require $arq : [];
+$c['senha'] = password_hash($senha, PASSWORD_DEFAULT);
+file_put_contents($arq, '<?php return ' . var_export($c, true) . ";\n");
 echo "Senha gravada.\n";

@@ -11,8 +11,10 @@
 <label class="campo">Data e hora<input type="datetime-local" name="data" required value="<?= e(str_replace(' ', 'T', substr((string)($editar['data'] ?? ''), 0, 16))) ?>"></label>
 <div class="botoes"><button class="b" name="acao" value="salvar">Salvar</button><a class="b claro" href="?p=materias">Cancelar</a></div></section>
 <section class="cartao"><h2>Classificação</h2>
+<label class="campo">Língua<select name="lingua"><?php foreach (LINGUAS as $s => $d): ?><option value="<?= $s ?>"<?= ($v('lingua') ?: 'pt') === $s ? ' selected' : '' ?>><?= $d['nome'] ?></option><?php endforeach ?></select></label>
 <label class="campo">Categoria<select name="categoria"><?php foreach (CATEGORIAS as $s => $c): ?><option value="<?= $s ?>"<?= $v('categoria') === $s ? ' selected' : '' ?>><?= $c[0] ?></option><?php endforeach ?></select></label>
-<label class="campo">Etiqueta<input name="tag" maxlength="24" placeholder="Nome curto da série ou grupo" value="<?= $v('tag') ?>"></label></section>
+<label class="campo">Etiqueta<input name="tag" maxlength="24" placeholder="Nome curto da série ou grupo" value="<?= $v('tag') ?>"></label>
+<label class="campo">Palavra-chave<input name="foco" maxlength="60" placeholder="Como as pessoas buscam no Google" value="<?= $v('foco') ?>"></label></section>
 <section class="cartao"><h2>Capa</h2>
 <?php if (!empty($editar['imagem'])): ?><img class="previa" src="<?= e(url('uploads/' . $editar['imagem'])) ?>" alt="Foto atual"><label class="marca-campo"><input type="checkbox" name="sem_imagem"><span>Remover a foto atual</span></label><?php endif ?>
 <label class="campo">Foto (JPG, PNG ou WebP, até 5 MB)<input type="file" name="imagem" accept="image/jpeg,image/png,image/webp"></label>

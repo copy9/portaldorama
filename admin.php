@@ -2,6 +2,7 @@
 require __DIR__ . '/inc/base.php';
 require __DIR__ . '/inc/cenas.php';
 require __DIR__ . '/inc/hermes.php';
+ir_para_oficial();
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => ($_SERVER['HTTPS'] ?? '') === 'on']);
 session_name('portal');
 session_start();
@@ -95,10 +96,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int)texto('id');
         $antes = $id ? (consulta('SELECT * FROM artigos WHERE id=?', [$id])[0] ?? null) : null;
         if ($id && !$antes) voltar('Essa matéria não existe mais.', '?p=materias');
-        $c = ['categoria' => texto('categoria'), 'tag' => mb_substr(texto('tag'), 0, 24), 'titulo' => texto('titulo'), 'resumo' => texto('resumo'), 'corpo' => texto('corpo'), 'cena' => texto('cena'),
+        $c = ['lingua' => texto('lingua'), 'foco' => mb_substr(texto('foco'), 0, 60), 'categoria' => texto('categoria'), 'tag' => mb_substr(texto('tag'), 0, 24), 'titulo' => texto('titulo'), 'resumo' => texto('resumo'), 'corpo' => texto('corpo'), 'cena' => texto('cena'),
               'credito' => mb_substr(texto('credito'), 0, 300), 'fonte_nome' => texto('fonte_nome'), 'fonte_url' => texto('fonte_url'), 'destaque' => (int)isset($_POST['destaque']), 'publicado' => (int)isset($_POST['publicado'])];
         $quando = str_replace('T', ' ', texto('data')) . ':00';
         try {
+            if (!isset(LINGUAS[$c['lingua']])) throw new RuntimeException('Escolha a língua.');
             if (!isset(CATEGORIAS[$c['categoria']], CENAS[$c['cena']])) throw new RuntimeException('Escolha categoria e capa.');
             if ($c['titulo'] === '' || $c['resumo'] === '' || $c['corpo'] === '') throw new RuntimeException('Preencha título, resumo e texto.');
             if ($c['fonte_url'] !== '' && !preg_match('~^https?://~', $c['fonte_url'])) throw new RuntimeException('O link da fonte precisa começar com http.');
@@ -108,12 +110,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $nova = receber_imagem();
             $c['imagem'] = $nova ?? (isset($_POST['sem_imagem']) ? null : ($antes['imagem'] ?? null));
             if (!$antes) {
-                $base = $slug = criar_slug($c['titulo']);
+                $base = $slug = hermes_slug($c, $c['lingua']);
                 for ($i = 2; consulta('SELECT 1 FROM artigos WHERE slug=?', [$slug]); $i++) $slug = "$base-$i";
                 $c['slug'] = $slug;
             }
             db()->beginTransaction();
-            if ($c['destaque']) db()->exec('UPDATE artigos SET destaque=0');
+            if ($c['destaque']) db()->prepare('UPDATE artigos SET destaque=0 WHERE lingua=?')->execute([$c['lingua']]);
             $k = array_keys($c);
             if ($antes) db()->prepare('UPDATE artigos SET ' . implode('=?,', $k) . '=? WHERE id=?')->execute([...array_values($c), $id]);
             else db()->prepare('INSERT INTO artigos(' . implode(',', $k) . ') VALUES(' . rtrim(str_repeat('?,', count($k)), ',') . ')')->execute(array_values($c));
