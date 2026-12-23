@@ -482,6 +482,7 @@ function hermes_rodada(array $c, int $limite): int
         $material = hermes_texto_da_pagina($item['link']) ?: $item['texto'];
         $tentativas++;
         if (mb_strlen($material) < 300) { $marcar($item); hermes_registrar("Pulei “{$item['titulo']}”: pouco texto na fonte."); continue; }
+        @set_time_limit(900); // Cada matéria tem o seu tempo; no Windows as esperas também contam.
         hermes_registrar("Escrevendo sobre “{$item['titulo']}”.");
         try {
             $a = hermes_redigir($c, "Escreva a matéria a partir deste material.\n\n<material>\nFonte: {$item['fonte']}\nPublicado em: " . date('d/m/Y H:i', $item['quando']) . "\nTítulo original: {$item['titulo']}\n\n$material\n</material>\n\nHoje é " . date('d/m/Y') . '.');
