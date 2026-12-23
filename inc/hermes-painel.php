@@ -2,6 +2,7 @@
 register_shutdown_function('hermes_apos_visita');
 $h = hermes_config();
 $marca = fn(string $k, string $t) => '<label class="m"><input type="checkbox" name="' . $k . '"' . ($h[$k] === '1' ? ' checked' : '') . "> $t</label>";
+$trabalhando = $h['pedido'] === '1' || hermes_trabalhando();
 $prox = null;
 if ($h['ativo'] === '1') foreach (['today', 'tomorrow'] as $dia) foreach (hermes_horarios($h['horarios']) as $hr) if (!$prox && strtotime("$dia $hr") > time()) $prox = ($dia === 'today' ? 'hoje' : 'amanhã') . " às $hr";
 ?>
@@ -24,6 +25,15 @@ if ($h['ativo'] === '1') foreach (['today', 'tomorrow'] as $dia) foreach (hermes
 <?= $marca('fotos', 'Buscar foto de licença livre (sem uma boa, usa a capa em 3D)') ?>
 <?= $marca('rede', 'Receber e publicar matérias da Rede Hermes') ?>
 <div><button class="b" name="acao" value="hermes_salvar">Salvar</button></div></form>
-<form method="post" action="<?= $aqui ?>"><?= csrf() ?><button class="b s" name="acao" value="hermes_agora">Escrever uma matéria agora</button> <span class="dica">Leva um ou dois minutos.</span></form>
-<h2>Registro</h2>
+<?php if (!$trabalhando): ?><form method="post" action="<?= $aqui ?>"><?= csrf() ?><button class="b s" name="acao" value="hermes_agora">Escrever uma matéria agora</button> <span class="dica">Leva alguns minutos.</span></form><?php endif ?>
+<h2 id="registro">Registro</h2>
+<?php if ($trabalhando): ?><p class="aviso" role="status">O Hermes está trabalhando. O registro se atualiza sozinho.</p>
+<script>
+const olha = setInterval(async () => {
+  const d = new DOMParser().parseFromString(await (await fetch(location.href)).text(), 'text/html');
+  const novo = d.querySelector('#registro ~ ul');
+  if (novo) document.querySelector('#registro ~ ul').replaceWith(novo);
+  if (!d.querySelector('#registro ~ .aviso')) { clearInterval(olha); document.querySelector('#registro ~ .aviso').textContent = 'O Hermes terminou.'; }
+}, 8000);
+</script><?php endif ?>
 <ul class="l"><?php foreach (consulta('SELECT * FROM hermes_registro ORDER BY id DESC LIMIT 30') as $r): ?><li><div><?= $r['tipo'] === 'erro' ? '<b>Erro.</b> ' : '' ?><?= e($r['texto']) ?><p class="dica"><?= data_br($r['quando']) ?>, <?= substr($r['quando'], 11, 5) ?></p></div></li><?php endforeach ?></ul>

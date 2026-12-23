@@ -269,6 +269,7 @@ function hermes_ia(array $c, string $sistema, array $partes): array
             // Limite por minuto ou serviço ocupado: espera e tenta de novo. Limite do dia: vai para a próxima IA.
             $dia = preg_match('/per ?day|PerDay|limit: ?0\b|\((RPD|TPD)\)|daily/i', $msg);
             if (!($cod === 429 && !$dia) && !in_array($cod, [500, 502, 503, 504], true)) break;
+            if ($n === 0) hermes_registrar("IA $m ocupada (HTTP $cod). Tentando de novo.");
             if ($n < 2 && !isset($GLOBALS['hermes_http'])) sleep(preg_match('/"retryDelay": ?"(\d+)/', $r, $x) ? min(90, (int)$x[1] + 1) : ($cod === 429 ? 30 : 10));
         }
         if ($cod !== 200) {
@@ -457,6 +458,7 @@ function hermes_publicar(array $a): string
 function hermes_rodada(array $c, int $limite): int
 {
     if (!hermes_tem_ia($c)) { hermes_registrar('Falta a chave da IA.', 'erro'); return 0; }
+    hermes_registrar('Lendo as fontes.');
     $filas = [];
     $desde = time() - 3600 * (int)$c['idade'];
     $feita = fn(array $i) => hermes_visto(md5($i['link'])) || hermes_visto('t' . md5(hermes_norma($i['titulo'])));
@@ -480,6 +482,7 @@ function hermes_rodada(array $c, int $limite): int
         $material = hermes_texto_da_pagina($item['link']) ?: $item['texto'];
         $tentativas++;
         if (mb_strlen($material) < 300) { $marcar($item); hermes_registrar("Pulei “{$item['titulo']}”: pouco texto na fonte."); continue; }
+        hermes_registrar("Escrevendo sobre “{$item['titulo']}”.");
         try {
             $a = hermes_redigir($c, "Escreva a matéria a partir deste material.\n\n<material>\nFonte: {$item['fonte']}\nPublicado em: " . date('d/m/Y H:i', $item['quando']) . "\nTítulo original: {$item['titulo']}\n\n$material\n</material>\n\nHoje é " . date('d/m/Y') . '.');
             $marcar($item);
@@ -613,6 +616,15 @@ function hermes_sozinho(callable $f): mixed
     finally { flock($t, LOCK_UN); fclose($t); }
 }
 
+function hermes_trabalhando(): bool
+{
+    $t = @fopen(RAIZ . '/data/hermes.lock', 'c');
+    if (!$t) return false;
+    $livre = flock($t, LOCK_EX | LOCK_NB);
+    fclose($t);
+    return !$livre;
+}
+
 /** Faz o que estiver no horário. Chamado pelo cron e, na falta dele, depois de uma visita. */
 function hermes_no_horario(): void
 {
@@ -648,7 +660,7 @@ function hermes_acao(string $acao): void
     if ($acao === 'hermes_agora') {
         if (!hermes_tem_ia(hermes_config())) voltar('Cole e salve a chave do Gemini primeiro.', '?hermes=1');
         hermes_guardar(['pedido' => '1']);
-        voltar('O Hermes começou a escrever. Atualize esta página em um ou dois minutos.', '?hermes=1');
+        voltar('O Hermes começou a escrever. Acompanhe no registro.', '?hermes=1#registro');
     }
     if ($acao !== 'hermes_salvar') voltar('Ação desconhecida.', '?hermes=1');
     $antes = hermes_config();
