@@ -62,6 +62,12 @@
   audio.volume = vol.value / 100;
   vol.addEventListener('input', () => { audio.volume = vol.value / 100; guarda('volume', vol.value); });
 
+  // Botão da rádio no canto: o player só aparece quando alguém abre.
+  const caixa = document.getElementById('radio-caixa'), abre = document.querySelector('[data-abrir-radio]');
+  const abrirRadio = sim => { caixa.hidden = !sim; abre.setAttribute('aria-expanded', sim); abre.setAttribute('aria-label', sim ? 'Fechar a rádio' : 'Abrir a rádio'); };
+  // Com o rodapé na tela, o botão parado sai da frente.
+  new IntersectionObserver(l => raiz.classList.toggle('no-rodape', l[0].isIntersecting)).observe(document.querySelector('.pe'));
+
   const faixa = document.getElementById('faixa-busca');
   const buscar = abrir => { faixa.hidden = !abrir; if (abrir) faixa.querySelector('input').focus(); };
 
@@ -95,6 +101,8 @@
   };
 
   document.addEventListener('click', ev => {
+    if (ev.target.closest('[data-abrir-radio]')) return abrirRadio(caixa.hidden);
+    if (!caixa.hidden && !ev.target.closest('.player')) abrirRadio(false);
     if (ev.target.closest('[data-tocar]')) return ligado ? parar() : tocar();
     const b = ev.target.closest('[data-estacao]');
     if (b) { est = +b.dataset.estacao; guarda('estacao', est); return tocar(); }
@@ -109,6 +117,7 @@
     ev.preventDefault();
     ir(ev.target.action + '?' + new URLSearchParams(new FormData(ev.target)));
   });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !caixa.hidden) { abrirRadio(false); abre.focus(); } });
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !faixa.hidden) { buscar(false); document.querySelector('[data-busca]').focus(); } });
   let caminho = location.pathname + location.search;
   addEventListener('popstate', () => {

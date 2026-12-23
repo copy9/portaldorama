@@ -121,17 +121,20 @@ function pagina(string $titulo, string $descricao, string $conteudo, array $op =
 </header>
 <main id="conteudo" class="d" tabindex="-1"><?= $conteudo ?></main>
 <footer class="pe"><div class="d">
-<span class="marca" data-admin-logo>Portal Dorama</span>
-<nav aria-label="Rodapé"><?= $menu . $item('radio', 'Rádio') ?></nav>
-<p>Cada matéria traz o link da fonte e o crédito da foto.</p>
 <div class="pe-guias"><?php foreach (GRUPOS_GUIAS as $k => $n): ?><section><h2><?= $n ?></h2><ul><?php foreach (guias() as $s => $g) if ($g['grupo'] === $k) { ?><li><a href="<?= url("guias/$s") ?>"><?= e($g['menu']) ?></a></li><?php } ?></ul></section><?php endforeach ?>
 <section><h2>Doraimando</h2><ul><?php foreach (['catalogo' => 'Catálogo de séries', 'genero/dublado' => 'Séries dubladas', 'guias/novelinhas-verticais' => 'O que são novelinhas verticais', 'guias/perguntas-frequentes' => 'Quantos episódios são grátis', 'baixar-app' => 'Baixar o app'] as $c => $n): ?><li><a href="<?= e(dora_url($c)) ?>" target="_blank" rel="noopener"><?= $n ?></a></li><?php endforeach ?></ul></section></div>
+<div class="pe-fim"><span class="marca" data-admin-logo><?= $simbolo ?><span>Portal <b>Dorama</b></span></span>
+<nav aria-label="Rodapé"><?= $menu . $item('radio', 'Rádio') ?></nav>
+<p>Cada matéria traz o link da fonte e o crédito da foto.</p></div>
 </div></footer>
-<aside class="player" aria-label="Rádio"><div class="d">
+<aside class="player" aria-label="Rádio">
+<div class="radio-caixa" id="radio-caixa" hidden>
 <button type="button" class="tocar" data-tocar aria-label="Tocar a rádio"></button>
 <div class="info"><b data-nome>Rádio Dorama</b><span data-agora aria-live="polite">Aperte o play para começar</span></div>
 <label class="volume">Volume<input id="volume" type="range" min="0" max="100" value="80"></label>
-</div></aside>
+</div>
+<button type="button" class="radio-abre" data-abrir-radio aria-expanded="false" aria-controls="radio-caixa" aria-label="Abrir a rádio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg></button>
+</aside>
 <script>window.RADIOS=<?= json_encode(require RAIZ . '/inc/radios.php', JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <script src="<?= ativo('app.js') ?>"></script>
 <script src="<?= ativo('entrar.js') ?>" defer></script>
