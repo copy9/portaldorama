@@ -28,6 +28,15 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .busca button{height:48px;padding:0 22px;border:0;border-radius:8px;background:var(--t);color:#fff;font-weight:650}.busca button:hover{background:var(--v)}
 main .busca{max-width:640px;margin-bottom:34px}
 
+/* Línguas */
+.idiomas{position:relative}.idiomas summary{display:flex;align-items:center;gap:6px;height:44px;font-size:14px;cursor:pointer;list-style:none}.idiomas summary::-webkit-details-marker{display:none}.idiomas summary:hover{color:var(--v)}
+.idiomas>div{position:absolute;right:0;top:calc(100% + 6px);z-index:7;width:210px;max-height:min(70vh,480px);overflow:auto;padding:8px;border:1px solid var(--l);border-radius:var(--r);background:#fff;box-shadow:0 8px 28px #0002}
+.idiomas a{display:block;padding:9px 12px;border-radius:6px;font-weight:600;font-size:15px}.idiomas a:hover{background:var(--c)}.idiomas a[aria-current]{color:var(--v)}
+.pe .pe-assuntos{display:block}.pe .pe-assuntos ul{columns:auto;display:flex;flex-wrap:wrap;gap:4px 24px}
+/* A Archivo não tem estas escritas: usa a fonte do aparelho, sem apertar as letras. */
+:lang(th) body{font-family:Archivo,"Noto Sans Thai","Leelawadee UI",Thonburi,sans-serif}:lang(ja) body{font-family:Archivo,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}:lang(zh-Hant) body{font-family:Archivo,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+:is(:lang(th),:lang(ja),:lang(zh-Hant),:lang(vi)) :is(h1,h2,h3){letter-spacing:0;line-height:1.3}:is(:lang(ja),:lang(zh-Hant)) :is(h1,h2,h3){line-break:strict;font-weight:700}:is(:lang(th),:lang(ja),:lang(zh-Hant)) .materia h1{font-size:clamp(30px,4.200vw,48px)}
+
 /* Fotos e cartões */
 .f{overflow:hidden;border-radius:var(--r);background:var(--c)}
 .f img{display:block;width:100%;height:100%;object-fit:cover}
@@ -76,7 +85,7 @@ figcaption{color:var(--s);font-size:14px;margin-top:9px}figcaption a{text-decora
 .aviso{font-weight:650;font-size:16px;padding:10px 0;border-block:1px solid var(--l);color:var(--v)}.fonte{font-size:16px;color:var(--s);padding-top:18px;border-top:1px solid var(--l)}
 
 /* Guias e Doraimando */
-.assistir{margin-left:auto;padding:10px 16px;border-radius:8px;background:var(--v);color:#fff;font-weight:650;font-size:15px;white-space:nowrap}.assistir:hover{background:var(--t)}.assistir+.lupa{margin-left:-18px}
+.assistir{margin-left:auto;padding:10px 16px;border-radius:8px;background:var(--v);color:#fff;font-weight:650;font-size:15px;white-space:nowrap}.assistir:hover{background:var(--t)}.assistir~.lupa{margin-left:-18px}.assistir+.idiomas{margin-left:-8px}
 .guias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px}.guias li{border-bottom:1px solid var(--l)}.guias a{display:block;height:100%;padding:18px 0}.guias h3{font-size:21px}.guias p{color:var(--s);margin-top:7px;font-size:15px}
 .dora{margin-top:56px;padding:clamp(24px,3.5vw,40px);border-radius:var(--r);background:var(--c);display:grid;gap:26px}
 .dora-txt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:center}.dora h2{font-size:30px}.dora-txt p{color:var(--s);grid-column:1;max-width:62ch}
@@ -127,7 +136,7 @@ figcaption{color:var(--s);font-size:14px;margin-top:9px}figcaption a{text-decora
 .abre{padding:28px 0 22px}.materia{padding-top:26px}.linha{font-size:19px}.corpo{font-size:18px;margin-top:28px}
 .materia figure{margin-inline:-20px}.materia figure img{border-radius:0}.materia figcaption{padding:0 20px}.em-pe figure img{aspect-ratio:1}
 main>.agenda li{grid-template-columns:78px minmax(0,1fr) auto;gap:14px}main>.agenda time{font-size:23px}main>.agenda h3{font-size:19px}
-.assistir{padding:9px 13px;font-size:14px}.assistir+.lupa{margin-left:4px}
+.assistir{padding:9px 13px;font-size:14px}.assistir~.lupa{margin-left:0}.assistir+.idiomas{margin-left:12px}
 .guias{grid-template-columns:minmax(0,1fr)}.dora{margin-inline:-20px;padding:26px 20px;border-radius:0}.dora-txt{grid-template-columns:minmax(0,1fr);gap:12px}.botao{grid-area:auto;justify-self:start}
 .cartazes,.cartazes:not(:has(li:nth-child(5))){display:flex;overflow-x:auto;gap:14px;margin:0 -20px;padding:0 20px;scroll-snap-type:x proximity;scroll-padding:20px;scrollbar-width:none}.cartazes li{flex:0 0 40%;scroll-snap-align:start}
 .volume{display:none}.pe p{margin-left:0}

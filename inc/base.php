@@ -42,6 +42,9 @@ function ir_para_oficial(): void
     exit;
 }
 
+require_once __DIR__ . '/linguas.php';
+require_once __DIR__ . '/fotos-creditos.php';
+
 function db(): PDO
 {
     static $db;
@@ -62,6 +65,7 @@ function db(): PDO
         semear($db);
         $db->commit();
     }
+    migrar_linguas($db);
     return $db;
 }
 
@@ -111,16 +115,17 @@ function criar_slug(string $s): string
     return trim(substr(trim(preg_replace('/[^a-z0-9]+/', '-', $s), '-'), 0, 80), '-') ?: 'artigo';
 }
 
-/** Texto simples do painel para HTML: ## subtítulo, - lista, **negrito**, [link](https://...), ":: Nome | 17,1" vira barra. */
+/** Texto simples do painel para HTML ([link](/materia/...) aponta para o próprio site): ## subtítulo, - lista, **negrito**, [link](https://...), ":: Nome | 17,1" vira barra. */
 function formatar(string $txt): string
 {
+    $txt = str_replace('](/', '](' . site_url(), $txt); // Link interno.
     $linha = function (string $s): string {
         $s = preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', e($s));
         return preg_replace('~\[([^\]]+)\]\((https?://[^\s)]+)\)~u', '<a href="$2" rel="noopener">$1</a>', $s);
     };
     $html = '';
-    foreach (preg_split('/\R{2,}/', trim($txt)) as $bloco) {
-        $ls = preg_split('/\R/', trim($bloco));
+    foreach (preg_split('/\R{2,}/u', trim($txt)) as $bloco) {
+        $ls = preg_split('/\R/u', trim($bloco));
         if (str_starts_with($ls[0], '## ')) {
             $html .= '<h2>' . $linha(substr(array_shift($ls), 3)) . '</h2>';
             if (!$ls) continue;
